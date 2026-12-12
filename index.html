@@ -1,1545 +1,316 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JANUS v5.1 — Simulation Cosmologique (Calibré pour Gravité=1.0)</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        :root {
-            --bg: #020306;
-            --panel: rgba(6, 10, 20, 0.96);
-            --card: rgba(12, 20, 36, 0.9);
-            --border: rgba(0, 200, 255, 0.12);
-            --text: #e4ecf4;
-            --dim: #5a7090;
-            --accent: #00d4ff;
-            --positive: #00ff88;
-            --negative: #ff5544;
-            --ocean: #6040ff;
-            --void: #200840;
-            --blackhole: #ff00ff;
-        }
-        
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            overflow: hidden;
-            height: 100vh;
-        }
-        
-        #canvas { position: fixed; inset: 0; z-index: 1; }
-        
-        /* Panels */
-        .panel {
-            position: fixed;
-            top: 0;
-            height: 100vh;
-            background: var(--panel);
-            backdrop-filter: blur(20px);
-            z-index: 100;
-            overflow-y: auto;
-            border: 1px solid var(--border);
-            padding: 16px;
-        }
-        
-        .panel::-webkit-scrollbar { width: 4px; }
-        .panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
-        
-        .panel-left { left: 0; width: 300px; }
-        .panel-right { right: 0; width: 320px; }
-        
-        h1 {
-            font-size: 18px;
-            font-weight: 700;
-            background: linear-gradient(90deg, var(--accent), var(--positive));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        
-        .subtitle { font-size: 9px; color: var(--dim); margin-bottom: 16px; letter-spacing: 0.5px; }
-        
-        .section { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-        .section-title { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin-bottom: 10px; }
-        
-        /* Cards */
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 10px;
-            margin-bottom: 8px;
-            font-size: 10px;
-        }
-        
-        .card.highlight { background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(0,255,136,0.05)); border-color: rgba(0,212,255,0.3); }
-        .card.desi { background: linear-gradient(135deg, rgba(255,100,0,0.1), rgba(255,200,0,0.05)); border-color: rgba(255,150,0,0.3); }
-        .card.janus { background: linear-gradient(135deg, rgba(96,64,255,0.1), rgba(0,212,255,0.05)); border-color: rgba(96,64,255,0.3); }
-        
-        .card-title { font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-        .note { color: var(--dim); line-height: 1.5; font-size: 9px; }
-        
-        .eq {
-            font-family: monospace;
-            font-size: 11px;
-            color: var(--accent);
-            background: rgba(0,0,0,0.3);
-            padding: 5px 8px;
-            border-radius: 4px;
-            margin: 6px 0;
-            border-left: 2px solid var(--accent);
-        }
-        
-        /* Mode tabs */
-        .mode-tabs { display: flex; gap: 3px; margin-bottom: 12px; }
-        
-        .mode-tab {
-            flex: 1;
-            padding: 8px 4px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 5px;
-            color: var(--dim);
-            font-size: 9px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s;
-        }
-        
-        .mode-tab:hover { color: var(--text); }
-        .mode-tab.active { background: rgba(0,212,255,0.15); border-color: var(--accent); color: var(--text); }
-        .mode-tab.janus.active { background: rgba(96,64,255,0.15); border-color: var(--ocean); }
-        
-        /* Scenarios */
-        .scenario-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-        
-        .scenario-btn {
-            padding: 10px 6px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 5px;
-            color: var(--dim);
-            font-size: 9px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s;
-        }
-        
-        .scenario-btn:hover { border-color: var(--accent); color: var(--text); }
-        .scenario-btn.active { background: rgba(0,212,255,0.1); border-color: var(--accent); color: var(--accent); }
-        .scenario-btn .icon { font-size: 16px; display: block; margin-bottom: 4px; }
-        
-        /* Controls */
-        .control-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-        .control-label { font-size: 10px; min-width: 90px; }
-        .control-value { font-family: monospace; font-size: 10px; color: var(--accent); min-width: 40px; text-align: right; }
-        
-        input[type="range"] {
-            flex: 1;
-            -webkit-appearance: none;
-            height: 3px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 2px;
-        }
-        
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 12px; height: 12px;
-            background: var(--accent);
-            border-radius: 50%;
-            cursor: pointer;
-        }
-        
-        .btn-row { display: flex; gap: 4px; margin-top: 8px; }
-        
-        .btn {
-            flex: 1;
-            padding: 8px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            color: var(--text);
-            font-size: 9px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .btn:hover { border-color: var(--accent); }
-        .btn.active { background: rgba(0,212,255,0.15); border-color: var(--accent); }
-        
-        /* Stats */
-        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-        
-        .stat {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 5px;
-            padding: 8px;
-        }
-        
-        .stat-label { font-size: 7px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.5px; }
-        .stat-value { font-family: monospace; font-size: 14px; color: var(--accent); margin-top: 2px; }
-        .stat-value.pos { color: var(--positive); }
-        .stat-value.neg { color: var(--negative); }
-        .stat-value.ocean { color: var(--ocean); }
-        
-        /* Top bar */
-        .top-bar {
-            position: fixed;
-            top: 10px;
-            left: 320px;
-            right: 340px;
-            padding: 10px 16px;
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            z-index: 100;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .top-item { text-align: center; }
-        .top-label { font-size: 7px; color: var(--dim); text-transform: uppercase; }
-        .top-value { font-family: monospace; font-size: 12px; color: var(--accent); }
-        
-        /* Legend */
-        .legend {
-            position: fixed;
-            bottom: 10px;
-            left: 320px;
-            padding: 8px 14px;
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            z-index: 100;
-            display: flex;
-            gap: 14px;
-        }
-        
-        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--dim); }
-        .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
-        
-        /* Fullscreen */
-        body.fullscreen .panel, body.fullscreen .top-bar, body.fullscreen .legend { display: none !important; }
-        .fs-hint { display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 8px 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; font-size: 10px; color: var(--dim); z-index: 200; }
-        body.fullscreen .fs-hint { display: block; }
-        
-        /* DESI indicator */
-        .desi-badge {
-            display: inline-block;
-            padding: 2px 6px;
-            background: linear-gradient(90deg, #ff6600, #ffaa00);
-            border-radius: 3px;
-            font-size: 8px;
-            font-weight: 700;
-            color: #000;
-            margin-left: 6px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janus à l'épreuve — le modèle cosmologique de J.-P. Petit confronté aux mesures</title>
+<meta name="description" content="Simulation à masses positives et négatives, puis loi d'expansion du modèle Janus confrontée à 1 580 supernovae (Pantheon+) et aux mesures DESI. Calculs réels, résultats affichés tels quels.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090E26'/><circle cx='12' cy='16' r='6' fill='%23FFB83D'/><circle cx='20' cy='16' r='6' fill='%235B8CFF' fill-opacity='.85'/></svg>">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-    <canvas id="canvas"></canvas>
-    <div class="fs-hint">Appuyez sur F ou ESC pour quitter</div>
-    
-    <!-- Top Bar -->
-    <div class="top-bar">
-        <div class="top-item">
-            <div class="top-label">Mode</div>
-            <div class="top-value" id="top-mode">JANUS+DESI</div>
-        </div>
-        <div class="top-item">
-            <div class="top-label">Galaxies</div>
-            <div class="top-value" id="top-galaxies">0</div>
-        </div>
-        <div class="top-item">
-            <div class="top-label">Densité Océan m⁻</div>
-            <div class="top-value" id="top-ocean">0</div>
-        </div>
-        <div class="top-item">
-            <div class="top-label">Pression</div>
-            <div class="top-value" id="top-pressure">0</div>
-        </div>
-        <div class="top-item">
-            <div class="top-label">Temps</div>
-            <div class="top-value" id="top-time">0 Gyr</div>
-        </div>
-        <div class="top-item">
-            <div class="top-label">Accélération</div>
-            <div class="top-value" id="top-accel">0</div>
-        </div>
-        <div class="top-item">
-            <div class="top-label">FPS</div>
-            <div class="top-value" id="top-fps">60</div>
-        </div>
-    </div>
-    
-    <!-- Left Panel -->
-    <div class="panel panel-left">
-        <h1>JANUS v4</h1>
-        <div class="subtitle">COSMOLOGIE BIMÉTRIQUE — DONNÉES DESI 2024-2025</div>
-        
-        <!-- Mode Selection -->
-        <div class="section">
-            <div class="section-title">Mode de Simulation</div>
-            <div class="mode-tabs">
-                <div class="mode-tab" id="tab-standard" onclick="setMode('standard')">
-                    <div>Standard</div>
-                    <div style="font-size:7px;color:var(--negative)">ΛCDM+triche</div>
-                </div>
-                <div class="mode-tab" id="tab-relativity" onclick="setMode('relativity')">
-                    <div>Relativité</div>
-                    <div style="font-size:7px;color:var(--negative)">S'effondre</div>
-                </div>
-                <div class="mode-tab janus active" id="tab-janus" onclick="setMode('janus')">
-                    <div>Janus+DESI</div>
-                    <div style="font-size:7px;color:var(--positive)">Stable ✓</div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- DESI Info -->
-        <div class="section" id="desi-section">
-            <div class="section-title">Résultats DESI 2024-2025 <span class="desi-badge">NEW</span></div>
-            <div class="card desi">
-                <div class="card-title">📊 L'énergie sombre ÉVOLUE</div>
-                <div class="note">
-                    DESI a montré que l'énergie sombre n'est <strong>PAS constante</strong> (Λ).<br><br>
-                    → Elle <strong>s'affaiblit</strong> ou <strong>se renforce</strong> avec le temps<br>
-                    → Le modèle ΛCDM montre des "fissures"<br>
-                    → <strong>Janus prédit exactement cela !</strong>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Physics Explanation -->
-        <div class="section">
-            <div class="section-title">Physique Janus</div>
-            
-            <div class="card janus">
-                <div class="card-title">🌊 L'Océan de Masse Négative</div>
-                <div class="note">
-                    <strong>95% de l'univers</strong> = océan m⁻ (invisible)<br>
-                    <strong>5% matière visible</strong> = galaxies immergées<br><br>
-                    Cet océan exerce une <strong>PRESSION ISOTROPE</strong> qui :<br>
-                    • Confine les galaxies<br>
-                    • Les aplatit en disques<br>
-                    • Empêche leur fusion
-                </div>
-            </div>
-            
-            <div class="card">
-                <div class="card-title">⚫ Voids & Conglomérats m⁻</div>
-                <div class="note">
-                    Les grands <strong>VOIDS</strong> cosmiques contiennent des <strong>conglomérats de masse négative</strong> (invisibles).<br><br>
-                    Ex: Le <strong>Dipole Repeller</strong> = amas m⁻ qui repousse les galaxies.
-                </div>
-            </div>
-            
-            <div class="card">
-                <div class="card-title">🕳️ Trou Noir Central (Sgr A*)</div>
-                <div class="eq">M_SgrA* ≈ 4×10⁶ M☉</div>
-                <div class="note">
-                    Chaque galaxie a un trou noir supermassif au centre qui interagit avec l'océan m⁻.
-                </div>
-            </div>
-        </div>
-        
-        <!-- Scenarios -->
-        <div class="section">
-            <div class="section-title">Scénarios</div>
-            <div class="scenario-grid">
-                <div class="scenario-btn active" id="sc-observable" onclick="loadScenario('observable')">
-                    <span class="icon">🔭</span>
-                    Univers Observable
-                </div>
-                <div class="scenario-btn" id="sc-bigbang" onclick="loadScenario('bigbang')">
-                    <span class="icon">💥</span>
-                    Big Bang
-                </div>
-                <div class="scenario-btn" id="sc-milkyway" onclick="loadScenario('milkyway')">
-                    <span class="icon">🌀</span>
-                    Voie Lactée
-                </div>
-                <div class="scenario-btn" id="sc-desi" onclick="loadScenario('desi')">
-                    <span class="icon">📈</span>
-                    Test DESI
-                </div>
-            </div>
-        </div>
-        
-        <!-- Controls -->
-        <div class="section">
-            <div class="section-title">Paramètres</div>
-            
-            <div class="control-row">
-                <span class="control-label">Vitesse</span>
-                <input type="range" id="ctrl-speed" min="0" max="5" step="0.1" value="1">
-                <span class="control-value" id="val-speed">1.0×</span>
-            </div>
-            
-            <div class="control-row">
-                <span class="control-label">Gravité G</span>
-                <input type="range" id="ctrl-gravity" min="0.1" max="3" step="0.1" value="1">
-                <span class="control-value" id="val-gravity">1.0</span>
-            </div>
-            
-            <div class="control-row">
-                <span class="control-label">Ratio m⁻/m⁺</span>
-                <input type="range" id="ctrl-ratio" min="10" max="100" step="5" value="50">
-                <span class="control-value" id="val-ratio">50×</span>
-            </div>
-            
-            <div class="control-row">
-                <span class="control-label">Pression Océan</span>
-                <input type="range" id="ctrl-pressure" min="0" max="10" step="0.5" value="5">
-                <span class="control-value" id="val-pressure">5.0</span>
-            </div>
-            
-            <div class="control-row">
-                <span class="control-label">Évolution w(t)</span>
-                <input type="range" id="ctrl-evolution" min="0" max="5" step="0.1" value="2">
-                <span class="control-value" id="val-evolution">2.0</span>
-            </div>
-            
-            <div class="btn-row">
-                <button class="btn active" id="btn-pause" onclick="togglePause()">⏸ Pause</button>
-                <button class="btn" onclick="reset()">↻ Reset</button>
-                <button class="btn" onclick="toggleFS()">⛶ Plein</button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Right Panel -->
-    <div class="panel panel-right">
-        <div class="section">
-            <div class="section-title">Statistiques Univers</div>
-            <div class="stats-grid">
-                <div class="stat">
-                    <div class="stat-label">Galaxies m⁺</div>
-                    <div class="stat-value pos" id="stat-galaxies">0</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-label">Masse Totale m⁺</div>
-                    <div class="stat-value pos" id="stat-mass-pos">0</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-label">Masse Océan m⁻</div>
-                    <div class="stat-value ocean" id="stat-mass-neg">0</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-label">Voids Détectés</div>
-                    <div class="stat-value" id="stat-voids">0</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-label">Pression Moyenne</div>
-                    <div class="stat-value" id="stat-pressure">0</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-label">Stabilité</div>
-                    <div class="stat-value" id="stat-stability">0%</div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="section">
-            <div class="section-title">Équilibre des Forces</div>
-            <div class="card">
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-                    <span style="color:var(--positive)">Gravité (attraction)</span>
-                    <span id="force-grav">0</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-                    <span style="color:var(--ocean)">Pression océan m⁻</span>
-                    <span id="force-ocean">0</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-                    <span style="color:var(--blackhole)">Trou noir central</span>
-                    <span id="force-bh">0</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px;margin-top:6px;">
-                    <span style="font-weight:600">État</span>
-                    <span id="state" style="color:var(--positive)">--</span>
-                </div>
-            </div>
-        </div>
-        
-        <div class="section">
-            <div class="section-title">🎯 Preuve DESI: Vitesse par Zone</div>
-            <div class="card desi">
-                <div class="note" style="margin-bottom:8px;">
-                    Si Janus est correct, les galaxies <strong>LOINTAINES</strong> doivent aller <strong>PLUS VITE</strong> que les proches (plus de vide = plus d'accélération).
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                    <span>Galaxies proches (&lt;150)</span>
-                    <span id="vel-inner" style="color:var(--accent)">--</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                    <span>Galaxies lointaines (&gt;150)</span>
-                    <span id="vel-outer" style="color:var(--accent)">--</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px;margin-top:6px;">
-                    <span style="font-weight:600">Ratio (doit être &gt;1)</span>
-                    <span id="vel-ratio" style="color:var(--positive);font-weight:700">--</span>
-                </div>
-            </div>
-        </div>
-        
-        <div class="section">
-            <div class="section-title">Prédictions Vérifiées</div>
-            <div class="card">
-                <div id="pred-flat" style="margin-bottom:4px;">⏳ Courbes rotation plates</div>
-                <div id="pred-stable" style="margin-bottom:4px;">⏳ Galaxies stables</div>
-                <div id="pred-disk" style="margin-bottom:4px;">⏳ Galaxies aplaties</div>
-                <div id="pred-accel" style="margin-bottom:4px;">⏳ Expansion accélérée</div>
-                <div id="pred-desi" style="margin-bottom:4px;">⏳ w(t) évolutif (DESI)</div>
-                <div id="pred-voids">⏳ Structure lacunaire</div>
-            </div>
-        </div>
-        
-        <div class="section">
-            <div class="section-title">Comparaison des Modèles</div>
-            <div class="card">
-                <table style="width:100%;font-size:8px;border-collapse:collapse;">
-                    <tr style="border-bottom:1px solid var(--border);">
-                        <th style="text-align:left;padding:3px;">Aspect</th>
-                        <th style="padding:3px;">ΛCDM</th>
-                        <th style="padding:3px;">Janus</th>
-                    </tr>
-                    <tr>
-                        <td style="padding:3px;">Matière noire</td>
-                        <td style="padding:3px;text-align:center;color:var(--negative)">27% ?</td>
-                        <td style="padding:3px;text-align:center;color:var(--positive)">Non</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:3px;">Énergie sombre</td>
-                        <td style="padding:3px;text-align:center;color:var(--negative)">68% ?</td>
-                        <td style="padding:3px;text-align:center;color:var(--positive)">Océan m⁻</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:3px;">Stabilité</td>
-                        <td style="padding:3px;text-align:center;color:var(--negative)">Triche</td>
-                        <td style="padding:3px;text-align:center;color:var(--positive)">Naturelle</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:3px;">w(t) évolutif</td>
-                        <td style="padding:3px;text-align:center;color:var(--negative)">Non</td>
-                        <td style="padding:3px;text-align:center;color:var(--positive)">Oui ✓</td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Legend -->
-    <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:var(--accent);"></div>Galaxie lente</div>
-        <div class="legend-item"><div class="legend-dot" style="background:linear-gradient(90deg, #00d4ff, #ffaa00);"></div>→ accélère</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#ff6644;"></div>Galaxie rapide</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--ocean);"></div>Océan m⁻</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--void);"></div>Void</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--blackhole);"></div>Trou Noir</div>
-    </div>
+<a class="skip" href="#modele">Aller au contenu</a>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script>
-        // ═══════════════════════════════════════════════════════════════════
-        // JANUS v4 — COSMOLOGIE BIMÉTRIQUE + DESI 2024-2025
-        // Based on Jean-Pierre Petit's research & DESI collaboration results
-        // ═══════════════════════════════════════════════════════════════════
-        
-        const PHYSICS = {
-            G: 1.0,
-            SOFTENING: 8.0,
-            DT: 0.008,              // Plus petit pour stabilité à haute vitesse
-            UNIVERSE_RADIUS: 2000,  // 4× plus grand!
-            VOID_RADIUS: 150,
-            BLACK_HOLE_MASS: 3000,
-            GALAXY_SCALE: 0.4,      // Galaxies plus petites
-        };
-        
-        const CONFIG = {
-            mode: 'janus',
-            speed: 1.0,
-            gravity: 1.0,
-            massRatio: 50,          // m⁻/m⁺ ratio (95%/5%)
-            oceanPressure: 5.0,     // Augmenté pour équilibrer gravité
-            darkEnergyEvolution: 2.0,  // w(t) plus fort pour accélération visible
-            paused: false,
-            scenario: 'observable',
-        };
-        
-        const UNIVERSE = {
-            galaxies: [],
-            voids: [],
-            blackHoles: [],
-            oceanParticles: null,
-            time: 0,
-            cosmicTime: 0,  // In Gyr
-            avgPressure: 0,
-            totalAcceleration: 0,
-        };
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // THREE.JS SETUP
-        // ═══════════════════════════════════════════════════════════════════
-        
-        const canvas = document.getElementById('canvas');
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x020306);
-        
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 1, 10000);
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        
-        // Groups
-        const galaxyGroup = new THREE.Group();
-        const oceanGroup = new THREE.Group();
-        const voidGroup = new THREE.Group();
-        const blackHoleGroup = new THREE.Group();
-        scene.add(galaxyGroup, oceanGroup, voidGroup, blackHoleGroup);
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // GALAXY CLASS
-        // ═══════════════════════════════════════════════════════════════════
-        
-        class Galaxy {
-            constructor(mass, pos, vel) {
-                this.mass = mass;
-                this.position = pos.clone();
-                this.velocity = vel.clone();
-                this.force = new THREE.Vector3();
-                // Galaxies plus petites avec GALAXY_SCALE
-                this.radius = Math.pow(mass, 0.25) * 1.5 * (PHYSICS.GALAXY_SCALE || 0.4);
-                this.hasBlackHole = mass > 200;
-                this.blackHoleMass = this.hasBlackHole ? mass * 0.01 : 0;
-                
-                this.createMesh();
-            }
-            
-            createMesh() {
-                const group = new THREE.Group();
-                const scale = PHYSICS.GALAXY_SCALE || 0.4;
-                
-                // Galaxy core - plus petit
-                const coreGeom = new THREE.SphereGeometry(this.radius * 0.3, 12, 12);
-                const coreMat = new THREE.MeshBasicMaterial({ color: 0x00d4ff });
-                group.add(new THREE.Mesh(coreGeom, coreMat));
-                
-                // Black hole at center (if massive enough)
-                if (this.hasBlackHole) {
-                    const bhGeom = new THREE.SphereGeometry(this.radius * 0.08, 12, 12);
-                    const bhMat = new THREE.MeshBasicMaterial({ color: 0xff00ff });
-                    const bh = new THREE.Mesh(bhGeom, bhMat);
-                    group.add(bh);
-                    
-                    // Accretion disk
-                    const diskGeom = new THREE.RingGeometry(this.radius * 0.1, this.radius * 0.25, 32);
-                    const diskMat = new THREE.MeshBasicMaterial({ 
-                        color: 0xff8800, 
-                        transparent: true, 
-                        opacity: 0.6,
-                        side: THREE.DoubleSide 
-                    });
-                    const disk = new THREE.Mesh(diskGeom, diskMat);
-                    disk.rotation.x = Math.PI / 2;
-                    group.add(disk);
-                }
-                
-                // Galactic disk (flat!)
-                const diskGeom = new THREE.RingGeometry(this.radius * 0.3, this.radius * 1.5, 48);
-                const diskMat = new THREE.MeshBasicMaterial({
-                    color: 0x00aaff,
-                    transparent: true,
-                    opacity: 0.25,
-                    side: THREE.DoubleSide
-                });
-                const galDisk = new THREE.Mesh(diskGeom, diskMat);
-                galDisk.rotation.x = Math.PI / 2;
-                group.add(galDisk);
-                
-                // Spiral arms
-                const armGeom = new THREE.BufferGeometry();
-                const positions = [];
-                const colors = [];
-                
-                for (let arm = 0; arm < 2; arm++) {
-                    for (let i = 0; i < 80; i++) {
-                        const t = (i / 80) * Math.PI * 2.5;
-                        const r = this.radius * 0.2 + t * this.radius * 0.2;
-                        const theta = t + arm * Math.PI;
-                        const spread = 0.3 + t * 0.1;
-                        
-                        positions.push(
-                            r * Math.cos(theta) + (Math.random() - 0.5) * spread,
-                            (Math.random() - 0.5) * 0.15,  // Very flat!
-                            r * Math.sin(theta) + (Math.random() - 0.5) * spread
-                        );
-                        
-                        const brightness = 0.5 + Math.random() * 0.5;
-                        colors.push(0, brightness, brightness);
-                    }
-                }
-                
-                armGeom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-                armGeom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-                
-                const armMat = new THREE.PointsMaterial({
-                    size: 0.4,
-                    vertexColors: true,
-                    transparent: true,
-                    opacity: 0.8
-                });
-                group.add(new THREE.Points(armGeom, armMat));
-                
-                group.position.copy(this.position);
-                this.mesh = group;
-                galaxyGroup.add(group);
-            }
-            
-            update() {
-                if (this.mesh) {
-                    this.mesh.position.copy(this.position);
-                    this.mesh.rotation.y += 0.003 * CONFIG.speed;
-                    
-                    // Color based on velocity (shows acceleration!)
-                    const speed = this.velocity.length();
-                    const maxSpeed = 5;
-                    const speedRatio = Math.min(1, speed / maxSpeed);
-                    
-                    // Slow = cyan, Fast = yellow/red
-                    const r = speedRatio;
-                    const g = 0.8 - speedRatio * 0.5;
-                    const b = 1 - speedRatio;
-                    
-                    // Update core color
-                    if (this.mesh.children[0] && this.mesh.children[0].material) {
-                        this.mesh.children[0].material.color.setRGB(r, g, b);
-                    }
-                    
-                    // Update trail/halo based on local ocean density
-                    if (this.localOceanDensity !== undefined) {
-                        const oceanIntensity = this.localOceanDensity / (CONFIG.massRatio * 1.5);
-                        // Could add visual effect here
-                    }
-                }
-            }
-        }
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // VOID CLASS (cosmic voids with negative mass concentration)
-        // ═══════════════════════════════════════════════════════════════════
-        
-        class Void {
-            constructor(pos, radius, negativeMass) {
-                this.position = pos.clone();
-                this.radius = radius;
-                this.negativeMass = negativeMass;
-                
-                this.createMesh();
-            }
-            
-            createMesh() {
-                // Void sphere (semi-transparent dark region)
-                const geom = new THREE.SphereGeometry(this.radius, 24, 24);
-                const mat = new THREE.MeshBasicMaterial({
-                    color: 0x200840,
-                    transparent: true,
-                    opacity: 0.15,
-                    side: THREE.BackSide
-                });
-                
-                this.mesh = new THREE.Mesh(geom, mat);
-                this.mesh.position.copy(this.position);
-                
-                // Negative mass concentration at center (invisible but represented)
-                const centerGeom = new THREE.SphereGeometry(this.radius * 0.3, 16, 16);
-                const centerMat = new THREE.MeshBasicMaterial({
-                    color: 0x4020ff,
-                    transparent: true,
-                    opacity: 0.1
-                });
-                const center = new THREE.Mesh(centerGeom, centerMat);
-                this.mesh.add(center);
-                
-                voidGroup.add(this.mesh);
-            }
-        }
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // OCEAN OF NEGATIVE MASS (continuous fluid)
-        // ═══════════════════════════════════════════════════════════════════
-        
-        function createOcean() {
-            oceanGroup.clear();
-            
-            // Particules de l'océan de masse négative - adapté au grand univers
-            const particleCount = 8000;  // Plus de particules
-            const positions = [];
-            const colors = [];
-            
-            for (let i = 0; i < particleCount; i++) {
-                const theta = Math.random() * Math.PI * 2;
-                const phi = Math.acos(2 * Math.random() - 1);
-                const r = Math.random() * PHYSICS.UNIVERSE_RADIUS;
-                
-                const x = r * Math.sin(phi) * Math.cos(theta);
-                const y = (Math.random() - 0.5) * 200;  // Plus d'espace vertical
-                const z = r * Math.sin(phi) * Math.sin(theta);
-                
-                positions.push(x, y, z);
-                
-                // Couleur violet-bleu pour masse négative
-                colors.push(0.3 + Math.random() * 0.2, 0.1, 0.5 + Math.random() * 0.3);
-            }
-            
-            const geom = new THREE.BufferGeometry();
-            geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-            geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-            
-            const mat = new THREE.PointsMaterial({
-                size: 1.5,  // Légèrement plus gros pour visibilité à distance
-                vertexColors: true,
-                transparent: true,
-                opacity: 0.12
-            });
-            
-            UNIVERSE.oceanParticles = new THREE.Points(geom, mat);
-            oceanGroup.add(UNIVERSE.oceanParticles);
-        }
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // PHYSICS ENGINE
-        // ═══════════════════════════════════════════════════════════════════
-        
-        function computeForces() {
-            UNIVERSE.galaxies.forEach(g => g.force.set(0, 0, 0));
-            
-            if (CONFIG.mode === 'standard') {
-                computeStandardForces();
-            } else if (CONFIG.mode === 'relativity') {
-                computeRelativityForces();
-            } else {
-                computeJanusForces();
-            }
-        }
-        
-        function computeStandardForces() {
-            // ΛCDM with artificial stabilization (cheating!)
-            const galaxies = UNIVERSE.galaxies;
-            
-            for (let i = 0; i < galaxies.length; i++) {
-                for (let j = i + 1; j < galaxies.length; j++) {
-                    const g1 = galaxies[i];
-                    const g2 = galaxies[j];
-                    
-                    const r = new THREE.Vector3().subVectors(g2.position, g1.position);
-                    const dist = Math.max(r.length(), PHYSICS.SOFTENING);
-                    r.normalize();
-                    
-                    // Gravity + fake dark matter halo
-                    let F = PHYSICS.G * CONFIG.gravity * g1.mass * g2.mass / (dist * dist);
-                    F -= 0.02 * g1.mass * g2.mass / (dist * dist * dist);  // FAKE!
-                    
-                    const force = r.multiplyScalar(F);
-                    g1.force.add(force);
-                    g2.force.sub(force);
-                }
-                
-                // Fake dark energy expansion
-                const hubble = 0.00005 * CONFIG.darkEnergyEvolution;
-                galaxies[i].force.add(
-                    new THREE.Vector3(galaxies[i].position.x, 0, galaxies[i].position.z)
-                    .multiplyScalar(hubble * galaxies[i].mass)
-                );
-            }
-        }
-        
-        function computeRelativityForces() {
-            // Pure Newton/Einstein - NO stabilization = COLLAPSE!
-            const galaxies = UNIVERSE.galaxies;
-            
-            for (let i = 0; i < galaxies.length; i++) {
-                for (let j = i + 1; j < galaxies.length; j++) {
-                    const g1 = galaxies[i];
-                    const g2 = galaxies[j];
-                    
-                    const r = new THREE.Vector3().subVectors(g2.position, g1.position);
-                    const dist = Math.max(r.length(), PHYSICS.SOFTENING);
-                    r.normalize();
-                    
-                    // Pure gravity only
-                    const F = PHYSICS.G * CONFIG.gravity * g1.mass * g2.mass / (dist * dist);
-                    
-                    const force = r.multiplyScalar(F);
-                    g1.force.add(force);
-                    g2.force.sub(force);
-                }
-            }
-        }
-        
-        function computeJanusForces() {
-            // ═══════════════════════════════════════════════════════════════
-            // JANUS v4-FIXED: Pression Différentielle + DESI 2024-2025
-            // ═══════════════════════════════════════════════════════════════
-            //
-            // PHYSIQUE CLÉ (corrigée):
-            // 
-            // 1. STABILITÉ LOCAL: Pression DIFFÉRENTIELLE empêche fusion
-            //    - 2 galaxies proches = moins d'océan ENTRE elles
-            //    - L'océan AUTOUR exerce une pression vers l'intérieur
-            //    - P_externe > P_entre → RÉPULSION qui stabilise!
-            //
-            // 2. ACCÉLÉRATION COSMIQUE (DESI):
-            //    - Plus une galaxie est LOIN → Plus d'océan cumulé
-            //    - Répulsion ∝ distance → expansion ACCÉLÉRÉE!
-            //
-            // ═══════════════════════════════════════════════════════════════
-            
-            const galaxies = UNIVERSE.galaxies;
-            const oceanBaseDensity = CONFIG.massRatio;
-            const pressureCoeff = CONFIG.oceanPressure;
-            const wEvolution = CONFIG.darkEnergyEvolution;
-            
-            // Time-dependent w(t) from DESI - évolution de l'énergie noire
-            const cosmicAge = UNIVERSE.cosmicTime;
-            const wFactor = 1 + 0.2 * wEvolution * (1 - Math.exp(-cosmicAge * 0.05));
-            
-            let totalGrav = 0, totalOcean = 0, totalBH = 0;
-            
-            // ─────────────────────────────────────────────────────────────
-            // STEP 1: Calculate LOCAL MATTER DENSITY
-            // ─────────────────────────────────────────────────────────────
-            galaxies.forEach(g => {
-                g.localMatterDensity = 0;
-                g.localOceanDensity = oceanBaseDensity;
-            });
-            
-            for (let i = 0; i < galaxies.length; i++) {
-                for (let j = 0; j < galaxies.length; j++) {
-                    if (i === j) continue;
-                    const dist = galaxies[i].position.distanceTo(galaxies[j].position);
-                    const contribution = galaxies[j].mass / (dist * dist + 100);
-                    galaxies[i].localMatterDensity += contribution;
-                }
-            }
-            
-            let maxDensity = 0;
-            galaxies.forEach(g => { if (g.localMatterDensity > maxDensity) maxDensity = g.localMatterDensity; });
-            
-            galaxies.forEach(g => {
-                const normalizedMatter = maxDensity > 0 ? g.localMatterDensity / maxDensity : 0;
-                g.localOceanDensity = oceanBaseDensity * (1 - normalizedMatter * 0.6) * wFactor;
-            });
-            
-            // ─────────────────────────────────────────────────────────────
-            // STEP 2: Apply forces
-            // ─────────────────────────────────────────────────────────────
-            for (let i = 0; i < galaxies.length; i++) {
-                const g1 = galaxies[i];
-                
-                // ─────────────────────────────────────────────────────────
-                // 2a. GRAVITY + OCEAN PRESSURE (PRESSION DIFFÉRENTIELLE!)
-                // ─────────────────────────────────────────────────────────
-                for (let j = i + 1; j < galaxies.length; j++) {
-                    const g2 = galaxies[j];
-                    
-                    const r = new THREE.Vector3().subVectors(g2.position, g1.position);
-                    const dist = Math.max(r.length(), PHYSICS.SOFTENING);
-                    const rNorm = r.clone().normalize();
-                    
-                    // Newton gravity (attraction)
-                    const F_grav = PHYSICS.G * CONFIG.gravity * g1.mass * g2.mass / (dist * dist);
-                    totalGrav += F_grav;
-                    
-                    // ═══════════════════════════════════════════════════════
-                    // PRESSION DIFFÉRENTIELLE (modèle v3 corrigé + calibré)
-                    // ═══════════════════════════════════════════════════════
-                    // L'océan de masse négative (95% de l'univers) exerce une
-                    // pression qui doit ÉQUILIBRER la gravité naturellement.
-                    //
-                    // Calibration: La pression doit être comparable à la gravité
-                    // donc on utilise aussi m1×m2 (pas m1+m2)
-                    
-                    const r1 = g1.radius || Math.pow(g1.mass, 0.25) * 1.5;
-                    const r2 = g2.radius || Math.pow(g2.mass, 0.25) * 1.5;
-                    
-                    // Volume exclu: plus les galaxies sont proches, plus grand
-                    const excludedVolume = (r1 + r2) * (r1 + r2) / (dist + 1);
-                    
-                    // Pression de base de l'océan (proportionnelle à la densité)
-                    const avgOceanDensity = (g1.localOceanDensity + g2.localOceanDensity) / 2;
-                    const P_base = avgOceanDensity * pressureCoeff * 0.1;  // Normalisé
-                    
-                    // Pression ENTRE les galaxies (réduite par l'exclusion)
-                    const P_between = P_base * Math.max(0, 1 - excludedVolume / (dist + 5));
-                    
-                    // Différence de pression → RÉPULSION
-                    // Utilise m1×m2 pour équilibrer la gravité!
-                    const P_diff = Math.max(0, P_base - P_between);
-                    const F_ocean = P_diff * g1.mass * g2.mass / (dist * dist + 100);
-                    totalOcean += F_ocean;
-                    
-                    // Force nette: gravité (attraction) - océan (répulsion)
-                    const F_net = F_grav - F_ocean;
-                    const force = rNorm.multiplyScalar(F_net);
-                    g1.force.add(force);
-                    g2.force.sub(force);
-                }
-                
-                // ─────────────────────────────────────────────────────────
-                // 2b. VOID REPULSION - Les vides sont PLEINS d'océan!
-                // ─────────────────────────────────────────────────────────
-                UNIVERSE.voids.forEach(v => {
-                    const r = new THREE.Vector3().subVectors(g1.position, v.position);
-                    const dist = Math.max(r.length(), PHYSICS.SOFTENING);
-                    const rNorm = r.clone().normalize();
-                    
-                    // Les vides ont une concentration maximale de masse négative
-                    const voidOceanDensity = oceanBaseDensity * 2.0 * wFactor;
-                    const F_void = voidOceanDensity * v.negativeMass * g1.mass / (dist * dist + 200);
-                    
-                    // Coefficient augmenté pour effet visible
-                    g1.force.add(rNorm.multiplyScalar(F_void * 0.05));
-                    totalOcean += F_void * 0.05;
-                });
-                
-                // ─────────────────────────────────────────────────────────
-                // 2c. EXPANSION COSMIQUE ACCÉLÉRÉE (DESI 2024)
-                // ─────────────────────────────────────────────────────────
-                // PHYSIQUE CLÉ:
-                // - Plus une galaxie est loin → plus d'océan traversé
-                // - Plus elle est isolée → plus la densité océan est haute
-                // - ACCÉLÉRATION = Force qui AUGMENTE avec la distance!
-                //
-                // F ∝ r × ρ_océan² → v augmente avec r → ACCÉLÉRATION!
-                
-                const radialDist = Math.sqrt(g1.position.x * g1.position.x + g1.position.z * g1.position.z);
-                
-                // Normaliser la distance par rapport à l'univers
-                const normalizedDist = radialDist / PHYSICS.UNIVERSE_RADIUS;
-                
-                // Densité océan normalisée (haute dans les vides, basse près des amas)
-                const oceanFactor = g1.localOceanDensity / oceanBaseDensity;
-                
-                // ACCÉLÉRATION: force qui croît avec la distance!
-                // Coefficients augmentés pour effet visible
-                const linearTerm = radialDist * oceanFactor;
-                const accelTerm = radialDist * normalizedDist * oceanFactor * oceanFactor;
-                
-                // Coefficients calibrés pour équilibrer avec gravité à 1.0
-                const expansionForce = (linearTerm * 0.0001 + accelTerm * 0.0003) * g1.mass * wFactor;
-                
-                const radialDir = new THREE.Vector3(g1.position.x, 0, g1.position.z).normalize();
-                g1.force.add(radialDir.multiplyScalar(expansionForce));
-                totalOcean += expansionForce;
-                
-                // ─────────────────────────────────────────────────────────
-                // 2d. COMPRESSION VERTICALE (galaxies plates)
-                // ─────────────────────────────────────────────────────────
-                const targetY = 0;
-                const yDiff = targetY - g1.position.y;
-                const F_y = pressureCoeff * g1.mass * yDiff * 0.015;
-                g1.force.y += F_y;
-                g1.velocity.y *= 0.9;
-                
-                // ─────────────────────────────────────────────────────────
-                // 2e. BLACK HOLE contribution
-                // ─────────────────────────────────────────────────────────
-                if (g1.hasBlackHole) {
-                    totalBH += g1.blackHoleMass * 0.001 * g1.mass;
-                }
-            }
-            
-            // Update stats
-            UNIVERSE.avgPressure = totalOcean / Math.max(1, galaxies.length);
-            UNIVERSE.totalAcceleration = totalOcean - totalGrav;
-            
-            document.getElementById('force-grav').textContent = totalGrav.toFixed(1);
-            document.getElementById('force-ocean').textContent = totalOcean.toFixed(1);
-            document.getElementById('force-bh').textContent = totalBH.toFixed(1);
-            
-            const ratio = totalOcean / (totalGrav + 0.01);
-            let state = '';
-            if (ratio > 1.5) state = '🔵 EXPANSION ACCÉLÉRÉE';
-            else if (ratio > 0.9) state = '✅ ÉQUILIBRE DYNAMIQUE';
-            else if (ratio > 0.5) state = '⚠️ EXPANSION MODÉRÉE';
-            else state = '❌ CONTRACTION';
-            document.getElementById('state').textContent = state;
-        }
-        
-        function integrate() {
-            const dt = PHYSICS.DT * CONFIG.speed;
-            const damping = CONFIG.mode === 'janus' ? 0.998 : 0.999;
-            
-            UNIVERSE.galaxies.forEach(g => {
-                const accel = g.force.clone().divideScalar(g.mass);
-                g.velocity.add(accel.multiplyScalar(dt));
-                g.velocity.multiplyScalar(damping);
-                g.position.add(g.velocity.clone().multiplyScalar(dt));
-                
-                // Soft boundary - galaxies ralentissent près du bord mais ne disparaissent pas
-                const r = Math.sqrt(g.position.x * g.position.x + g.position.z * g.position.z);
-                if (r > PHYSICS.UNIVERSE_RADIUS * 0.9) {
-                    // Ralentir doucement près du bord (pas de spawn!)
-                    const edgeFactor = (r - PHYSICS.UNIVERSE_RADIUS * 0.9) / (PHYSICS.UNIVERSE_RADIUS * 0.1);
-                    g.velocity.multiplyScalar(1 - edgeFactor * 0.1);
-                }
-                
-                // Hard limit
-                if (r > PHYSICS.UNIVERSE_RADIUS) {
-                    g.position.x *= PHYSICS.UNIVERSE_RADIUS / r;
-                    g.position.z *= PHYSICS.UNIVERSE_RADIUS / r;
-                    g.velocity.x *= -0.3;
-                    g.velocity.z *= -0.3;
-                }
-                
-                g.update();
-            });
-            
-            UNIVERSE.time += dt;
-            UNIVERSE.cosmicTime += dt * 0.1;
-        }
-        
-        // Fonction spawn gardée mais plus appelée automatiquement
-        function spawnNewGalaxy() {
-            // Spawn at edge coming inward (for continuous observation)
-            const angle = Math.random() * Math.PI * 2;
-            const r = PHYSICS.UNIVERSE_RADIUS * 0.3;
-            const mass = 100 + Math.random() * 600;
-            
-            const pos = new THREE.Vector3(
-                r * Math.cos(angle),
-                (Math.random() - 0.5) * 10,
-                r * Math.sin(angle)
-            );
-            
-            // Orbital velocity
-            const speed = Math.sqrt(PHYSICS.G * 5000 / r) * 0.15;
-            const vel = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).multiplyScalar(speed);
-            
-            const galaxy = new Galaxy(mass, pos, vel);
-            UNIVERSE.galaxies.push(galaxy);
-        }
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // SCENARIOS
-        // ═══════════════════════════════════════════════════════════════════
-        
-        function clearUniverse() {
-            UNIVERSE.galaxies.forEach(g => galaxyGroup.remove(g.mesh));
-            UNIVERSE.voids.forEach(v => voidGroup.remove(v.mesh));
-            UNIVERSE.galaxies = [];
-            UNIVERSE.voids = [];
-            UNIVERSE.time = 0;
-            UNIVERSE.cosmicTime = 0;
-        }
-        
-        function loadScenario(name) {
-            clearUniverse();
-            CONFIG.scenario = name;
-            
-            document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById('sc-' + name)?.classList.add('active');
-            
-            createOcean();
-            
-            switch(name) {
-                case 'observable': createObservableUniverse(); break;
-                case 'bigbang': createBigBang(); break;
-                case 'milkyway': createMilkyWay(); break;
-                case 'desi': createDESITest(); break;
-            }
-        }
-        
-        function createObservableUniverse() {
-            // Grand univers avec structure à grande échelle
-            const galaxyCount = 60;  // Plus de galaxies!
-            
-            // Créer des vides cosmiques à grande échelle
-            for (let i = 0; i < 8; i++) {
-                const angle = (i / 8) * Math.PI * 2 + Math.random() * 0.3;
-                const r = 400 + Math.random() * 800;  // Plus loin
-                const pos = new THREE.Vector3(
-                    r * Math.cos(angle),
-                    (Math.random() - 0.5) * 60,
-                    r * Math.sin(angle)
-                );
-                const v = new Void(pos, 120 + Math.random() * 100, 3000 + Math.random() * 4000);
-                UNIVERSE.voids.push(v);
-            }
-            
-            // Galaxies réparties dans tout l'univers
-            for (let i = 0; i < galaxyCount; i++) {
-                let pos, attempts = 0;
-                do {
-                    const angle = Math.random() * Math.PI * 2;
-                    const r = 100 + Math.random() * 1600;  // Jusqu'au bord
-                    pos = new THREE.Vector3(
-                        r * Math.cos(angle) + (Math.random() - 0.5) * 100,
-                        (Math.random() - 0.5) * 30,
-                        r * Math.sin(angle) + (Math.random() - 0.5) * 100
-                    );
-                    attempts++;
-                } while (isInVoid(pos) && attempts < 30);
-                
-                const mass = 80 + Math.random() * 400;  // Masses variées
-                // Vitesse orbitale faible
-                const speed = Math.sqrt(PHYSICS.G * 1000 / Math.max(100, pos.length())) * 0.08;
-                const vel = new THREE.Vector3(-pos.z, 0, pos.x).normalize().multiplyScalar(speed);
-                
-                UNIVERSE.galaxies.push(new Galaxy(mass, pos, vel));
-            }
-        }
-        
-        function isInVoid(pos) {
-            for (const v of UNIVERSE.voids) {
-                if (pos.distanceTo(v.position) < v.radius * 0.7) return true;
-            }
-            return false;
-        }
-        
-        function createBigBang() {
-            // Big Bang: commence concentré puis ACCÉLÈRE vers l'extérieur
-            const count = 50;
-            
-            for (let i = 0; i < count; i++) {
-                const theta = Math.random() * Math.PI * 2;
-                const r = Math.random() * 80;  // Cluster initial
-                const mass = 60 + Math.random() * 300;
-                
-                const pos = new THREE.Vector3(
-                    r * Math.cos(theta),
-                    (Math.random() - 0.5) * 5,
-                    r * Math.sin(theta)
-                );
-                
-                // Vitesse initiale très faible - l'océan va les accélérer!
-                const vel = pos.clone().normalize().multiplyScalar(0.05 + Math.random() * 0.1);
-                vel.y = 0;
-                
-                UNIVERSE.galaxies.push(new Galaxy(mass, pos, vel));
-            }
-        }
-        
-        function createMilkyWay() {
-            // Vue détaillée avec courbe de rotation plate
-            
-            // Trou noir central (Sgr A*)
-            const sgrA = new Galaxy(PHYSICS.BLACK_HOLE_MASS, new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 0));
-            sgrA.hasBlackHole = true;
-            sgrA.blackHoleMass = PHYSICS.BLACK_HOLE_MASS;
-            UNIVERSE.galaxies.push(sgrA);
-            
-            // Étoiles/amas à différents rayons - courbe de rotation PLATE!
-            for (let i = 0; i < 40; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const r = 50 + Math.random() * 600;  // Plus étendu
-                const mass = 10 + Math.random() * 50;
-                
-                const pos = new THREE.Vector3(
-                    r * Math.cos(angle),
-                    (Math.random() - 0.5) * 3,  // Disque plat
-                    r * Math.sin(angle)
-                );
-                
-                // Vitesse de rotation CONSTANTE quel que soit le rayon
-                const vFlat = 1.8;
-                const vel = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).multiplyScalar(vFlat);
-                
-                UNIVERSE.galaxies.push(new Galaxy(mass, pos, vel));
-            }
-        }
-        
-        function createDESITest() {
-            // Test DESI: montrer l'ACCÉLÉRATION avec la distance
-            // Galaxies proches = lentes, galaxies lointaines = ACCÉLÈRENT!
-            
-            // Anneaux à différentes distances - adapté au grand univers
-            const rings = [
-                { r: 150, count: 8, speed: 0.2 },
-                { r: 400, count: 10, speed: 0.3 },
-                { r: 700, count: 12, speed: 0.4 },
-                { r: 1000, count: 10, speed: 0.5 },
-                { r: 1400, count: 8, speed: 0.6 },
-            ];
-            
-            rings.forEach(ring => {
-                for (let i = 0; i < ring.count; i++) {
-                    const angle = (i / ring.count) * Math.PI * 2 + Math.random() * 0.3;
-                    const r = ring.r + (Math.random() - 0.5) * 80;
-                    const mass = 80 + Math.random() * 250;
-                    
-                    const pos = new THREE.Vector3(
-                        r * Math.cos(angle),
-                        (Math.random() - 0.5) * 15,
-                        r * Math.sin(angle)
-                    );
-                    
-                    // Vitesse tangentielle + légère expansion
-                    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle));
-                    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
-                    const vel = tangent.multiplyScalar(ring.speed * 0.4).add(radial.multiplyScalar(ring.speed * 0.15));
-                    
-                    UNIVERSE.galaxies.push(new Galaxy(mass, pos, vel));
-                }
-            });
-            
-            // Vides cosmiques entre les anneaux - poussent les galaxies externes!
-            const voidPositions = [
-                { x: 500, z: 0 },
-                { x: -250, z: 430 },
-                { x: -250, z: -430 },
-                { x: 0, z: 800 },
-                { x: 0, z: -800 },
-            ];
-            
-            voidPositions.forEach(vp => {
-                const v = new Void(
-                    new THREE.Vector3(vp.x, 0, vp.z),
-                    100 + Math.random() * 80,
-                    2000 + Math.random() * 2000
-                );
-                UNIVERSE.voids.push(v);
-            });
-        }
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // BACKGROUND
-        // ═══════════════════════════════════════════════════════════════════
-        
-        function createBackground() {
-            const geom = new THREE.BufferGeometry();
-            const positions = [];
-            
-            for (let i = 0; i < 3000; i++) {
-                const theta = Math.random() * Math.PI * 2;
-                const phi = Math.acos(2 * Math.random() - 1);
-                const r = PHYSICS.UNIVERSE_RADIUS * 2;
-                
-                positions.push(
-                    r * Math.sin(phi) * Math.cos(theta),
-                    r * Math.sin(phi) * Math.sin(theta),
-                    r * Math.cos(phi)
-                );
-            }
-            
-            geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-            const mat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.5, transparent: true, opacity: 0.3 });
-            scene.add(new THREE.Points(geom, mat));
-        }
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // CAMERA CONTROLS
-        // ═══════════════════════════════════════════════════════════════════
-        
-        let camTheta = 0.3, camPhi = Math.PI / 2.5, camRadius = 1500;  // Plus loin pour grand univers
-        let dragging = false, lastMouse = { x: 0, y: 0 };
-        
-        function updateCamera() {
-            camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
-            camera.position.y = camRadius * Math.cos(camPhi);
-            camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
-            camera.lookAt(0, 0, 0);
-        }
-        
-        canvas.addEventListener('mousedown', e => { dragging = true; lastMouse = { x: e.clientX, y: e.clientY }; });
-        canvas.addEventListener('mousemove', e => {
-            if (!dragging) return;
-            camTheta -= (e.clientX - lastMouse.x) * 0.005;
-            camPhi = Math.max(0.1, Math.min(Math.PI - 0.1, camPhi + (e.clientY - lastMouse.y) * 0.005));
-            lastMouse = { x: e.clientX, y: e.clientY };
-            updateCamera();
-        });
-        canvas.addEventListener('mouseup', () => dragging = false);
-        canvas.addEventListener('mouseleave', () => dragging = false);
-        canvas.addEventListener('wheel', e => {
-            camRadius = Math.max(100, Math.min(5000, camRadius + e.deltaY * 2));  // Zoom plus large
-            updateCamera();
-        });
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // UI CONTROLS
-        // ═══════════════════════════════════════════════════════════════════
-        
-        function setMode(mode) {
-            CONFIG.mode = mode;
-            document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
-            document.getElementById('tab-' + mode)?.classList.add('active');
-            document.getElementById('top-mode').textContent = mode === 'janus' ? 'JANUS+DESI' : mode.toUpperCase();
-            
-            oceanGroup.visible = mode === 'janus';
-            voidGroup.visible = mode === 'janus';
-            
-            reset();
-        }
-        
-        function togglePause() {
-            CONFIG.paused = !CONFIG.paused;
-            document.getElementById('btn-pause').textContent = CONFIG.paused ? '▶ Play' : '⏸ Pause';
-            document.getElementById('btn-pause').classList.toggle('active', !CONFIG.paused);
-        }
-        
-        function reset() {
-            loadScenario(CONFIG.scenario);
-        }
-        
-        function toggleFS() {
-            document.body.classList.toggle('fullscreen');
-        }
-        
-        // Sliders
-        document.getElementById('ctrl-speed').oninput = function() {
-            CONFIG.speed = parseFloat(this.value);
-            document.getElementById('val-speed').textContent = CONFIG.speed.toFixed(1) + '×';
-        };
-        
-        document.getElementById('ctrl-gravity').oninput = function() {
-            CONFIG.gravity = parseFloat(this.value);
-            document.getElementById('val-gravity').textContent = CONFIG.gravity.toFixed(1);
-        };
-        
-        document.getElementById('ctrl-ratio').oninput = function() {
-            CONFIG.massRatio = parseFloat(this.value);
-            document.getElementById('val-ratio').textContent = CONFIG.massRatio + '×';
-        };
-        
-        document.getElementById('ctrl-pressure').oninput = function() {
-            CONFIG.oceanPressure = parseFloat(this.value);
-            document.getElementById('val-pressure').textContent = CONFIG.oceanPressure.toFixed(1);
-        };
-        
-        document.getElementById('ctrl-evolution').oninput = function() {
-            CONFIG.darkEnergyEvolution = parseFloat(this.value);
-            document.getElementById('val-evolution').textContent = CONFIG.darkEnergyEvolution.toFixed(1);
-        };
-        
-        document.addEventListener('keydown', e => {
-            if (e.key === 'f' || e.key === 'F' || e.key === 'Escape') toggleFS();
-            if (e.key === ' ') { e.preventDefault(); togglePause(); }
-        });
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // STATISTICS
-        // ═══════════════════════════════════════════════════════════════════
-        
-        function updateStats() {
-            const n = UNIVERSE.galaxies.length;
-            document.getElementById('stat-galaxies').textContent = n;
-            document.getElementById('top-galaxies').textContent = n;
-            
-            const massPos = UNIVERSE.galaxies.reduce((s, g) => s + g.mass, 0);
-            document.getElementById('stat-mass-pos').textContent = Math.round(massPos);
-            document.getElementById('stat-mass-neg').textContent = Math.round(massPos * CONFIG.massRatio);
-            document.getElementById('top-ocean').textContent = (massPos * CONFIG.massRatio / 1000).toFixed(1) + 'K';
-            
-            document.getElementById('stat-voids').textContent = UNIVERSE.voids.length;
-            document.getElementById('stat-pressure').textContent = UNIVERSE.avgPressure.toFixed(1);
-            document.getElementById('top-pressure').textContent = UNIVERSE.avgPressure.toFixed(1);
-            
-            // VELOCITY BY ZONE - shows acceleration with distance!
-            let innerVel = 0, outerVel = 0, innerCount = 0, outerCount = 0;
-            const midRadius = PHYSICS.UNIVERSE_RADIUS * 0.35;  // Adapté au grand univers
-            
-            UNIVERSE.galaxies.forEach(g => {
-                const r = Math.sqrt(g.position.x * g.position.x + g.position.z * g.position.z);
-                const v = g.velocity.length();
-                
-                if (r < midRadius) {
-                    innerVel += v;
-                    innerCount++;
-                } else {
-                    outerVel += v;
-                    outerCount++;
-                }
-            });
-            
-            innerVel = innerCount > 0 ? innerVel / innerCount : 0;
-            outerVel = outerCount > 0 ? outerVel / outerCount : 0;
-            
-            // Display velocity by zone
-            document.getElementById('vel-inner').textContent = innerVel.toFixed(2);
-            document.getElementById('vel-outer').textContent = outerVel.toFixed(2);
-            const velRatio = innerVel > 0.01 ? (outerVel / innerVel) : 1;
-            document.getElementById('vel-ratio').textContent = velRatio.toFixed(2) + '×';
-            document.getElementById('vel-ratio').style.color = velRatio > 1 ? 'var(--positive)' : 'var(--negative)';
-            
-            // Stability based on velocity distribution
-            let avgVel = 0;
-            UNIVERSE.galaxies.forEach(g => avgVel += g.velocity.length());
-            avgVel /= Math.max(1, n);
-            const stability = Math.max(0, Math.min(100, 100 - avgVel * 20));
-            document.getElementById('stat-stability').textContent = Math.round(stability) + '%';
-            
-            document.getElementById('top-time').textContent = UNIVERSE.cosmicTime.toFixed(1) + ' Gyr';
-            
-            // Acceleration indicator: outer should be faster than inner!
-            const accelRatio = outerCount > 0 && innerCount > 0 ? outerVel / (innerVel + 0.01) : 1;
-            const accelSymbol = accelRatio > 1.2 ? '↑↑' : accelRatio > 1 ? '↑' : '→';
-            document.getElementById('top-accel').textContent = accelSymbol + ' ' + accelRatio.toFixed(1) + '×';
-            
-            // Predictions
-            const isJanus = CONFIG.mode === 'janus';
-            document.getElementById('pred-flat').textContent = isJanus ? '✅ Courbes rotation plates' : '❌ Courbes rotation plates';
-            document.getElementById('pred-stable').textContent = stability > 60 ? '✅ Galaxies stables' : '❌ Galaxies stables';
-            document.getElementById('pred-disk').textContent = isJanus ? '✅ Galaxies aplaties' : '⚠️ Galaxies aplaties';
-            document.getElementById('pred-accel').textContent = accelRatio > 1 ? '✅ Expansion accélérée' : '⚠️ Expansion accélérée';
-            document.getElementById('pred-desi').textContent = isJanus && accelRatio > 1.1 ? '✅ w(t) évolutif (DESI)' : '⏳ w(t) évolutif (DESI)';
-            document.getElementById('pred-voids').textContent = UNIVERSE.voids.length > 0 ? '✅ Structure lacunaire' : '⏳ Structure lacunaire';
-        }
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // ANIMATION LOOP
-        // ═══════════════════════════════════════════════════════════════════
-        
-        let lastTime = performance.now();
-        let frameCount = 0;
-        
-        function animate() {
-            requestAnimationFrame(animate);
-            
-            frameCount++;
-            const now = performance.now();
-            if (now - lastTime >= 1000) {
-                document.getElementById('top-fps').textContent = frameCount;
-                frameCount = 0;
-                lastTime = now;
-            }
-            
-            if (!CONFIG.paused && UNIVERSE.galaxies.length > 0) {
-                computeForces();
-                integrate();
-                
-                if (Math.floor(UNIVERSE.time * 10) % 3 === 0) {
-                    updateStats();
-                }
-            }
-            
-            // Rotate ocean slowly
-            if (UNIVERSE.oceanParticles) {
-                UNIVERSE.oceanParticles.rotation.y += 0.0002 * CONFIG.speed;
-            }
-            
-            renderer.render(scene, camera);
-        }
-        
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-        
-        // ═══════════════════════════════════════════════════════════════════
-        // INIT
-        // ═══════════════════════════════════════════════════════════════════
-        
-        createBackground();
-        updateCamera();
-        loadScenario('observable');
-        animate();
-    </script>
+<header class="top">
+  <a class="brand" href="#haut" aria-label="Janus à l'épreuve, haut de page">
+    <svg viewBox="0 0 32 20" width="32" height="20" aria-hidden="true"><circle cx="11" cy="10" r="8" fill="#D98A00"/><circle cx="21" cy="10" r="8" fill="#2F5FE0" fill-opacity=".8"/></svg>
+    Janus à l'épreuve
+  </a>
+  <nav aria-label="Sections">
+    <a href="#modele">Le modèle</a>
+    <a href="#structures">Structures</a>
+    <a href="#supernovae">Supernovae</a>
+    <a href="#bao">DESI</a>
+    <a href="#bilan">Bilan</a>
+    <a href="#methode">Méthode</a>
+  </nav>
+</header>
+
+<main id="haut">
+
+<!-- ───────────── Ouverture ───────────── -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>Le modèle Janus, à l'épreuve des mesures</h1>
+    <p class="lead">Jean-Pierre Petit propose un univers à deux populations&nbsp;: des masses positives, les nôtres, et des masses négatives qui les repoussent. Ce site ne plaide ni pour ni contre. Il calcule, dans votre navigateur, ce que le modèle prédit, et le compare aux données publiques.</p>
+    <p class="hero-actions"><a class="btn" href="#structures">Lancer les essais</a> <a class="link" href="#bilan">Aller droit au bilan</a></p>
+  </div>
+  <figure class="window hero-sim">
+    <canvas id="heroSim" width="560" height="560" role="img" aria-label="Simulation en cours : des particules de masse positive (ambre) et négative (bleu) se séparent et forment un réseau de filaments."></canvas>
+    <figcaption><span><i class="key plus"></i>masses positives</span><span><i class="key minus"></i>masses négatives</span><span class="cap-note">calcul en direct, 32&nbsp;768 particules</span></figcaption>
+  </figure>
+
+  <ol class="scores" aria-label="Résultat des trois essais">
+    <li><a href="#structures"><span class="tag mid">Cohérent, pas décisif</span><strong>Formation des structures</strong><span>Les deux populations se séparent et dessinent filaments et vides. La gravité ordinaire en dessine aussi.</span></a></li>
+    <li><a href="#supernovae"><span class="tag mid">Passable</span><strong>1&nbsp;580 supernovae</strong><span>La courbe de Janus suit les données, mais nettement moins bien que le modèle standard&nbsp;: Δχ²&nbsp;=&nbsp;<b data-v="dsn" data-d="0">46</b>.</span></a></li>
+    <li><a href="#bao"><span class="tag bad">Échec</span><strong>Mesures DESI 2025</strong><span>La loi d'expansion publiée manque les 13 mesures de très loin&nbsp;: χ²&nbsp;=&nbsp;<b data-v="bao.janus.chi2" data-d="0">569</b> au mieux, contre <b data-v="bao.lcdm.chi2" data-d="0">10</b>.</span></a></li>
+  </ol>
+</section>
+
+<!-- ───────────── Le modèle ───────────── -->
+<section id="modele" class="block">
+  <div class="prose">
+    <h2>Ce que dit le modèle, en trois règles</h2>
+    <p>Janus décrit l'univers avec deux métriques couplées. À l'échelle qui nous intéresse ici, cela revient à ajouter à la gravité de Newton une seconde population de masses, et trois règles d'interaction.</p>
+  </div>
+  <div class="rules">
+    <figure><svg viewBox="0 0 200 70" role="img" aria-label="Deux masses positives s'attirent"><circle cx="50" cy="35" r="16" class="mp"/><circle cx="150" cy="35" r="16" class="mp"/><path d="M72 35h22m-7-6 7 6-7 6M128 35h-22m7-6-7 6 7 6" class="arrow"/></svg><figcaption><b>m+ et m+ s'attirent.</b> La gravité habituelle.</figcaption></figure>
+    <figure><svg viewBox="0 0 200 70" role="img" aria-label="Deux masses négatives s'attirent"><circle cx="50" cy="35" r="16" class="mn"/><circle cx="150" cy="35" r="16" class="mn"/><path d="M72 35h22m-7-6 7 6-7 6M128 35h-22m7-6-7 6 7 6" class="arrow"/></svg><figcaption><b>m− et m− s'attirent.</b> Les masses négatives forment leurs propres amas.</figcaption></figure>
+    <figure><svg viewBox="0 0 200 70" role="img" aria-label="Une masse positive et une masse négative se repoussent"><circle cx="78" cy="35" r="16" class="mp"/><circle cx="122" cy="35" r="16" class="mn"/><path d="M56 35H34m7-6-7 6 7 6M144 35h22m-7-6 7 6-7 6" class="arrow"/></svg><figcaption><b>m+ et m− se repoussent.</b> Chacune fuit l'autre&nbsp;: pas d'emballement.</figcaption></figure>
+  </div>
+
+  <div class="two">
+    <div class="prose">
+      <h3>Une loi d'expansion à un seul paramètre</h3>
+      <p>Si la masse négative domine, les équations donnent une solution exacte pour la taille de l'univers au cours du temps&nbsp;:</p>
+      <p class="eq">a(u) = α² ch²(u) &nbsp;&nbsp; t(u) = (α²/c) · (u + ½ sh 2u)</p>
+      <p>Tout tient dans un nombre, le paramètre de décélération <i>q</i>₀, négatif. Petit et D'Agostini ont publié en 2018 la valeur <i>q</i>₀&nbsp;=&nbsp;−0,087&nbsp;±&nbsp;0,015, ajustée sur 740 supernovae. La distance d'un astre de décalage vers le rouge <i>z</i> en découle&nbsp;:</p>
+      <p class="eq">d<sub>L</sub> = (c/H₀) · [ z + z²(1 − q₀) / (1 + q₀z + √(1 + 2q₀z)) ]</p>
+      <p>C'est cette formule, et rien d'autre, que les essais 2 et 3 confrontent aux mesures. Le modèle standard (ΛCDM) sert de point de comparaison, avec lui aussi un seul paramètre libre, la densité de matière Ω<sub>m</sub>.</p>
+    </div>
+    <figure class="card">
+      <canvas id="chartScale" role="img" aria-label="Taille de l'univers en fonction du temps pour Janus et pour le modèle standard"></canvas>
+      <figcaption>
+        <span class="lg"><i class="sw janus"></i>Janus, <i>q</i>₀ = −0,087</span>
+        <span class="lg"><i class="sw lcdm"></i>ΛCDM, Ω<sub>m</sub> = 0,315</span>
+        <span class="fig-note">Taille de l'univers (aujourd'hui = 1) selon le temps écoulé depuis le Big Bang, pour H₀ = 70 km/s/Mpc. Âge obtenu&nbsp;: <b id="ageJ"></b> pour Janus, <b id="ageL"></b> pour ΛCDM. Les plus vieilles étoiles connues ont environ 13 milliards d'années&nbsp;: les deux passent. La courbe de Janus part d'une taille non nulle car cette solution ne décrit que l'ère dominée par la matière.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ───────────── Essai 1 ───────────── -->
+<section id="structures" class="block">
+  <div class="prose">
+    <p class="step">Essai 1</p>
+    <h2>Laisser les deux populations évoluer</h2>
+    <p>On part d'un mélange presque uniforme, au repos, et on applique les trois règles. Aucune force n'est réglée à la main&nbsp;: à chaque pas, le programme résout l'équation de Poisson ∇²φ&nbsp;=&nbsp;ρ₊&nbsp;−&nbsp;ρ₋ sur une grille de 128&nbsp;×&nbsp;128, puis déplace les particules.</p>
+  </div>
+
+  <div class="lab">
+    <figure class="window lab-sim">
+      <canvas id="labSim" width="640" height="640" role="img" aria-label="Simulation interactive des deux populations de masses"></canvas>
+      <div class="sim-over" id="simOver" hidden><button class="btn" id="simAgain" type="button">Recommencer</button></div>
+    </figure>
+
+    <div class="panel">
+      <fieldset>
+        <legend>Règles appliquées</legend>
+        <label class="radio"><input type="radio" name="mode" value="janus" checked> Janus&nbsp;: masses positives et négatives</label>
+        <label class="radio"><input type="radio" name="mode" value="newton"> Gravité ordinaire&nbsp;: masses positives seules</label>
+      </fieldset>
+      <label class="field" id="muField">Masse négative totale, par rapport à la positive
+        <select id="mu"><option value="1">égale (1 pour 1)</option><option value="8" selected>8 fois plus</option><option value="64">64 fois plus</option></select>
+      </label>
+      <div class="checks">
+        <label><input type="checkbox" id="showP" checked> <span class="key plus"></span>afficher m+</label>
+        <label id="showNLabel"><input type="checkbox" id="showN" checked> <span class="key minus"></span>afficher m−</label>
+      </div>
+      <div class="buttons">
+        <button class="btn" id="simPlay" type="button">Pause</button>
+        <button class="btn ghost" id="simReset" type="button">Recommencer</button>
+      </div>
+
+      <dl class="readout" aria-live="off">
+        <div><dt>Temps écoulé</dt><dd><span id="mT">0,0</span> <small>temps de chute libre</small></dd></div>
+        <div id="mixRow"><dt>Recouvrement des deux populations</dt><dd><span id="mMix">100</span>&nbsp;% <small>100 = mêlées, 0 = séparées</small></dd></div>
+        <div><dt>Surface vidée de m+</dt><dd><span id="mVoid">0</span>&nbsp;%</dd></div>
+        <div><dt>Impulsion totale</dt><dd><span id="mP">0</span> <small>doit rester ≈ 0</small></dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="finding">
+    <h3>Ce que l'essai montre</h3>
+    <p><b>Les deux populations se séparent d'elles-mêmes.</b> En deux à trois temps de chute libre, la masse positive se retrouve en filaments et en nœuds, la masse négative en amas logés dans les vides. C'est l'image que Petit décrit depuis ses simulations de 1995, et elle sort bien du calcul.</p>
+    <p><b>Mais ce n'est pas une preuve.</b> Passez en «&nbsp;gravité ordinaire&nbsp;»&nbsp;: des filaments et des vides apparaissent aussi, sans aucune masse négative. Une toile cosmique ne départage donc pas Janus du modèle standard. Ce qui est propre à Janus, c'est que les vides sont <em>occupés</em> par quelque chose qui repousse&nbsp;; cela se teste par les lentilles gravitationnelles, pas par cette image.</p>
+    <p class="limits">Limites du calcul&nbsp;: deux dimensions, boîte fermée sur elle-même, pas d'expansion. À la longue tout fusionne en quelques gros amas, faute d'expansion pour figer la toile&nbsp;; la simulation s'arrête donc à 6 temps de chute libre.</p>
+  </div>
+</section>
+
+<!-- ───────────── Essai 2 ───────────── -->
+<section id="supernovae" class="block">
+  <div class="prose">
+    <p class="step">Essai 2</p>
+    <h2>Mesurer les distances avec 1&nbsp;580 supernovae</h2>
+    <p>Les supernovae de type Ia ont toutes à peu près le même éclat&nbsp;: leur luminosité apparente donne leur distance, leur spectre donne <i>z</i>. Le catalogue Pantheon+ (2022) en réunit 1&nbsp;580 utilisables, soit le double de l'échantillon de 2018. Chaque modèle trace une courbe&nbsp;; le χ² mesure l'écart entre la courbe et les points. Plus il est bas, mieux c'est.</p>
+  </div>
+
+  <div class="bench">
+    <figure class="card chart-main">
+      <canvas id="chartSN" role="img" aria-label="Écart de luminosité des supernovae par rapport à un univers vide, avec les courbes de Janus, du modèle standard et d'un univers de matière seule"></canvas>
+      <figcaption>
+        <span class="lg"><i class="sw data"></i>Pantheon+, 34 groupes</span>
+        <span class="lg"><i class="sw janus"></i>Janus</span>
+        <span class="lg"><i class="sw lcdm"></i>ΛCDM</span>
+        <span class="lg"><i class="sw eds"></i>matière seule, sans accélération</span>
+        <span class="fig-note">Axe vertical&nbsp;: éclat par rapport à un univers vide en expansion régulière (ligne zéro). Au-dessus, les astres sont plus lointains que prévu&nbsp;: l'expansion a accéléré.</span>
+      </figcaption>
+    </figure>
+
+    <div class="panel">
+      <label class="field slider">Janus&nbsp;: <i>q</i>₀ = <output id="q0Out">−0,087</output>
+        <input type="range" id="q0" min="-0.2" max="-0.002" step="0.001" value="-0.087">
+      </label>
+      <div class="buttons">
+        <button class="btn ghost small" type="button" data-set="q0pub">Valeur publiée</button>
+        <button class="btn ghost small" type="button" data-set="q0sn">Meilleur ajustement</button>
+      </div>
+      <label class="field slider">ΛCDM&nbsp;: Ω<sub>m</sub> = <output id="omOut">0,315</output>
+        <input type="range" id="om" min="0.1" max="0.6" step="0.001" value="0.315">
+      </label>
+      <div class="buttons">
+        <button class="btn ghost small" type="button" data-set="omplanck">Valeur Planck</button>
+        <button class="btn ghost small" type="button" data-set="omsn">Meilleur ajustement</button>
+      </div>
+
+      <table class="chi" aria-live="polite">
+        <caption>χ² en direct sur les 34 groupes (32 degrés de liberté)</caption>
+        <tr><th scope="row"><i class="sw janus"></i>Janus</th><td id="snJ"></td></tr>
+        <tr><th scope="row"><i class="sw lcdm"></i>ΛCDM</th><td id="snL"></td></tr>
+        <tr><th scope="row"><i class="sw eds"></i>Matière seule</th><td id="snE"></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="finding">
+    <h3>Ce que l'essai montre</h3>
+    <p><b>Janus décrit l'accélération sans énergie noire, c'est exact.</b> Sa courbe passe loin au-dessus d'un univers de matière seule, qui est écarté sans appel (χ²&nbsp;=&nbsp;<span data-v="sn_full.eds.chi2" data-d="0"></span>).</p>
+    <p><b>Mais avec les données d'aujourd'hui, le modèle standard fait nettement mieux.</b> Sur les 1&nbsp;580 supernovae, avec la matrice d'erreurs complète du catalogue&nbsp;:</p>
+    <table class="results">
+      <thead><tr><th>Modèle</th><th>Paramètre ajusté</th><th>χ²</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">ΛCDM</th><td>Ω<sub>m</sub> = <span data-v="sn_full.lcdm.om" data-d="3"></span> ± <span data-v="sn_full.lcdm.err" data-d="3"></span></td><td><span data-v="sn_full.lcdm.chi2" data-d="1"></span></td></tr>
+        <tr><th scope="row">Janus, meilleur ajustement</th><td><i>q</i>₀ = <span data-v="sn_full.janus.q0" data-d="3"></span> ± <span data-v="sn_full.janus.err" data-d="3"></span></td><td><span data-v="sn_full.janus.chi2" data-d="1"></span></td></tr>
+        <tr><th scope="row">Janus, valeur publiée en 2018</th><td><i>q</i>₀ = −0,087</td><td><span data-v="sn_full.janus_paper.chi2" data-d="1"></span></td></tr>
+        <tr><th scope="row">Univers vide (aucune matière)</th><td>aucun</td><td><span data-v="sn_full.milne.chi2" data-d="1"></span></td></tr>
+      </tbody>
+    </table>
+    <p>Les deux modèles ont un paramètre chacun, la comparaison est donc directe&nbsp;: <b><span data-v="dsn" data-d="0">46</span> points de χ² d'écart</b> en défaveur de Janus. Deux détails comptent. La valeur publiée en 2018 n'est plus la meilleure&nbsp;: les données tirent <i>q</i>₀ vers zéro. Et à <i>q</i>₀ proche de zéro, Janus ne fait pas mieux qu'un univers vide, qui n'a aucun paramètre. Les supernovae n'excluent pas Janus à elles seules, elles ne le soutiennent pas non plus.</p>
+  </div>
+</section>
+
+<!-- ───────────── Essai 3 ───────────── -->
+<section id="bao" class="block">
+  <div class="prose">
+    <p class="step">Essai 3</p>
+    <h2>Confronter la loi d'expansion aux mesures DESI</h2>
+    <p>La répartition des galaxies garde l'empreinte d'ondes sonores de l'univers jeune&nbsp;: une longueur étalon, la même partout. L'instrument DESI a mesuré en 2025 sa taille apparente à sept époques, en travers du ciel (D<sub>M</sub>) et le long de la ligne de visée (D<sub>H</sub>), souvent à mieux que 1&nbsp;% près. Janus ne dit pas combien vaut cette longueur&nbsp;: on la laisse donc libre, pour lui comme pour ΛCDM. Seule la <em>forme</em> de l'expansion est testée.</p>
+  </div>
+
+  <div class="bench">
+    <figure class="card chart-main">
+      <canvas id="chartBAO" role="img" aria-label="Écart entre chaque mesure DESI et la prédiction de chaque modèle, en nombre de barres d'erreur"></canvas>
+      <figcaption>
+        <span class="lg"><i class="sw janus dot"></i>Janus</span>
+        <span class="lg"><i class="sw lcdm dot"></i>ΛCDM</span>
+        <span class="lg"><i class="sw band"></i>zone d'accord, ±2 barres d'erreur</span>
+        <span class="fig-note">Chaque colonne est une mesure DESI DR2. La hauteur du point dit de combien de barres d'erreur le modèle s'en écarte. Les triangles signalent un point hors cadre.</span>
+      </figcaption>
+    </figure>
+
+    <div class="panel">
+      <label class="field slider">Janus&nbsp;: <i>q</i>₀ = <output id="q0Out2">−0,087</output>
+        <input type="range" id="q0b" min="-0.2" max="-0.002" step="0.001" value="-0.087">
+      </label>
+      <div class="buttons">
+        <button class="btn ghost small" type="button" data-set="q0pub">Valeur publiée</button>
+        <button class="btn ghost small" type="button" data-set="q0bao">Meilleur ajustement</button>
+      </div>
+      <label class="field slider">ΛCDM&nbsp;: Ω<sub>m</sub> = <output id="omOut2">0,315</output>
+        <input type="range" id="omb" min="0.1" max="0.6" step="0.001" value="0.315">
+      </label>
+      <div class="buttons">
+        <button class="btn ghost small" type="button" data-set="omplanck">Valeur Planck</button>
+        <button class="btn ghost small" type="button" data-set="ombao">Meilleur ajustement</button>
+      </div>
+      <table class="chi" aria-live="polite">
+        <caption>χ² en direct sur les 13 mesures (11 degrés de liberté)</caption>
+        <tr><th scope="row"><i class="sw janus"></i>Janus</th><td id="baoJ"></td></tr>
+        <tr><th scope="row"><i class="sw lcdm"></i>ΛCDM</th><td id="baoL"></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="finding">
+    <h3>Ce que l'essai montre</h3>
+    <p><b>C'est ici que la loi d'expansion publiée échoue.</b> Avec <i>q</i>₀&nbsp;=&nbsp;−0,087, le χ² atteint <span data-v="bao.janus_paper.chi2" data-d="0"></span> pour 13 mesures. Un modèle qui décrit correctement les données donne un χ² de l'ordre de 11&nbsp;; ΛCDM obtient <span data-v="bao.lcdm.chi2" data-d="1"></span>. En laissant <i>q</i>₀ libre, le mieux que Janus puisse faire est <span data-v="bao.janus.chi2" data-d="0"></span>, en poussant <i>q</i>₀ jusqu'à zéro, c'est-à-dire en vidant l'univers de sa masse négative.</p>
+    <p>La raison est simple. Dans la solution de Janus, l'expansion n'a jamais ralenti. Les mesures DESI à grand <i>z</i> voient au contraire un univers jeune qui ralentissait fort, comme le fait un univers plein de matière, avant d'accélérer. Aucun réglage de <i>q</i>₀ ne produit ce changement de régime.</p>
+    <p class="limits">Réserve honnête&nbsp;: les mesures DESI sont extraites en supposant qu'une longueur étalon existe, ce que Janus n'a pas démontré dans son propre cadre. Les auteurs peuvent contester ce point. Mais le rapport D<sub>M</sub>/D<sub>H</sub> ne dépend d'aucune longueur étalon, et il suffit à lui seul à mettre la courbe en défaut.</p>
+  </div>
+</section>
+
+<!-- ───────────── Bilan ───────────── -->
+<section id="bilan" class="block">
+  <div class="prose">
+    <h2>Bilan</h2>
+    <p>Ce que ces calculs permettent de dire, et ce qu'ils ne permettent pas.</p>
+  </div>
+  <table class="verdict">
+    <thead><tr><th>Épreuve</th><th>Résultat</th><th>Ce qu'on peut en dire</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Formation des structures<small>simulation de cette page</small></th><td><span class="tag mid">Cohérent, pas décisif</span></td><td>Séparation spontanée des deux populations, filaments et vides. La gravité ordinaire donne aussi une toile&nbsp;: l'image seule ne tranche pas.</td></tr>
+      <tr><th scope="row">Âge de l'univers<small>formule exacte</small></th><td><span class="tag ok">Compatible</span></td><td>Environ 15 milliards d'années pour H₀&nbsp;=&nbsp;70, plus que les plus vieilles étoiles. ΛCDM passe aussi.</td></tr>
+      <tr><th scope="row">Supernovae Pantheon+<small>1&nbsp;580 objets</small></th><td><span class="tag mid">Passable</span></td><td>Ajustement acceptable, mais <span data-v="dsn" data-d="0">46</span> points de χ² derrière ΛCDM à nombre de paramètres égal, et pas meilleur qu'un univers vide.</td></tr>
+      <tr><th scope="row">Oscillations acoustiques DESI DR2<small>13 mesures</small></th><td><span class="tag bad">Échec</span></td><td>La loi d'expansion à un paramètre est incompatible avec les mesures, quel que soit <i>q</i>₀.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two">
+    <div class="prose">
+      <h3>Ce que cette page ne teste pas</h3>
+      <ul>
+        <li><b>Le fond diffus cosmologique.</b> C'est l'épreuve la plus exigeante de la cosmologie&nbsp;: ΛCDM reproduit ses pics acoustiques au pour-cent. À notre connaissance, aucun calcul équivalent n'a été publié pour Janus.</li>
+        <li><b>Les courbes de rotation des galaxies et les lentilles gravitationnelles.</b> Petit avance que la masse négative environnante confine les galaxies. Cela demande des calculs en trois dimensions, galaxie par galaxie, que nous n'avons pas refaits.</li>
+        <li><b>La cohérence mathématique.</b> Le physicien Thibault Damour a publié en 2019 une note concluant que les équations de champ de l'époque se contredisent. Petit a répondu en modifiant le système la même année, et conteste la critique. Ce débat se règle sur le papier, pas par une simulation.</li>
+      </ul>
+    </div>
+    <div class="prose">
+      <h3>Notre lecture</h3>
+      <p>Janus a une vraie qualité&nbsp;: il fait des prédictions chiffrées avec très peu de paramètres, donc il se laisse tester. Avec les 740 supernovae disponibles en 2018, ses auteurs obtenaient un bon accord. Avec les données de 2022 et de 2025, sa loi d'expansion ne tient plus dans la forme publiée.</p>
+      <p>Cela ne dit rien de l'idée de masse négative en général. Cela dit que, pour rester en lice, le modèle doit produire une histoire d'expansion qui ralentit puis accélère, et la confronter au fond diffus. Tant que ce travail n'est pas fait, présenter Janus comme «&nbsp;prouvé&nbsp;» serait faux, et le présenter comme réfuté dans son principe irait au-delà de ce que montrent ces calculs.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Méthode ───────────── -->
+<section id="methode" class="block">
+  <div class="prose">
+    <h2>Méthode et sources</h2>
+    <p>Tout est recalculé dans votre navigateur à partir des formules ci-dessus&nbsp;; aucun résultat n'est écrit en dur dans les graphiques. Le code est court et commenté, et les scripts qui préparent les données sont fournis.</p>
+  </div>
+  <div class="two">
+    <div class="prose">
+      <h3>Données</h3>
+      <ul class="sources">
+        <li><b>Supernovae.</b> Pantheon+ (Scolnic et al., Brout et al., 2022), fichier public de la collaboration. On garde les objets à <i>z</i>&nbsp;&gt;&nbsp;0,01 hors calibrateurs, soit 1&nbsp;580 supernovae, avec la covariance statistique et systématique. Pour le calcul en direct, elles sont regroupées en 34 intervalles de <i>z</i> et la covariance est projetée&nbsp;; les chiffres du tableau viennent de l'analyse complète.</li>
+        <li><b>Oscillations acoustiques.</b> DESI DR2, 13 mesures et leur covariance (DESI Collaboration, 2025, <a href="https://arxiv.org/abs/2503.14738">arXiv:2503.14738</a>).</li>
+        <li><b>Loi d'expansion de Janus.</b> D'Agostini et Petit, <i>Astrophysics and Space Science</i> 363, 139 (2018), <a href="https://doi.org/10.1007/s10509-018-3365-3">doi:10.1007/s10509-018-3365-3</a>.</li>
+        <li><b>Simulations d'origine.</b> Petit, <i>Astrophysics and Space Science</i> 226, 273 (1995).</li>
+        <li><b>Critique et réponse.</b> <a href="https://www.ihes.fr/~damour/publications/JanusJanvier2019-1.pdf">Note de T. Damour, janvier 2019</a>&nbsp;; <a href="https://www.jp-petit.org/papers/cosmo/2019-Progress-in-Physics-detail-calcul.pdf">réponse de J.-P. Petit, 2019</a>.</li>
+      </ul>
+    </div>
+    <div class="prose">
+      <h3>Choix de calcul</h3>
+      <ul class="sources">
+        <li><b>Paramètres de nuisance.</b> L'éclat absolu des supernovae et la longueur étalon des BAO sont inconnus&nbsp;: on les ajuste séparément pour chaque modèle, de façon exacte. Aucun modèle n'est avantagé.</li>
+        <li><b>Modèle standard.</b> Univers plat, matière et constante cosmologique, un paramètre libre.</li>
+        <li><b>Simulation.</b> Méthode particule-grille, schéma saute-mouton, transformée de Fourier 128&nbsp;×&nbsp;128, 16&nbsp;384 particules par population. L'impulsion totale affichée sert de contrôle&nbsp;: elle doit rester nulle.</li>
+        <li><b>Vérifications.</b> Le programme retrouve la valeur de Ω<sub>m</sub> publiée par Pantheon+ (0,334&nbsp;±&nbsp;0,018) et l'âge de 15,0 milliards d'années donné dans l'article de 2018. Les tests automatiques sont dans le dossier <code>tests/</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>Site indépendant, sans lien avec Jean-Pierre Petit ni avec les collaborations Pantheon+ et DESI. Réalisé par RK Développement. Données publiques, calculs vérifiables.</p>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/cosmo.js"></script>
+<script src="js/nbody.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
