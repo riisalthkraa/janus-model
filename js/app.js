@@ -176,12 +176,13 @@
     var m = v.sim.measure();
     var ex = v.sim.exp; $('tRow').hidden = ex; $('aRow').hidden = $('qRow').hidden = !ex;
     $('mA').textContent = fr(Math.min(1, m.a) * 100, 0);
+    $('gaugeRow').hidden = $('zoomLabel').hidden = !ex; $('gauge').style.width = Math.min(1, m.a) * 100 + '%'; $('gaugeTxt').textContent = fr(Math.min(1, m.a) * 100, 0) + ' %';
     $('mQ').textContent = (m.q < -0.005 ? 'accélère' : m.q > 0.005 ? 'ralentit' : 'vitesse constante') + ' (q = ' + fr(m.q, 2) + ')';
     $('mT').textContent = fr(m.t, 1); $('mMix').textContent = fr(m.melange * 100, 0); $('mVoid').textContent = fr(m.vides * 100, 0);
     $('mP').textContent = m.impulsion < 1e-6 ? '0' : m.impulsion.toExponential(0).replace('.', ',');
   }
-  var lab = new SimView($('labSim'), { mu: 8, mode: 'janus', tmax: 6, expansion: true,
-    ontick: function (v) { if (v.frame % 6 === 0) readout(v); },
+  var lab = new SimView($('labSim'), { mu: 8, mode: 'janus', tmax: 6, expansion: true, comobile: true,
+    ontick: function (v) { if (v.frame % 6 === 0) readout(v); else if (v.sim.exp) $('gauge').style.width = Math.min(1, v.sim.a) * 100 + '%'; },
     ondone: function (v) { readout(v); $('simOver').hidden = false; $('simPlay').disabled = true; },
     onreset: function (v) { if ($('simOver')) { $('simOver').hidden = true; $('simPlay').disabled = false; readout(v); } } });
   function playLabel() { $('simPlay').textContent = lab.playing ? 'Pause' : (lab.sim.steps ? 'Reprendre' : 'Lancer'); }
@@ -197,6 +198,7 @@
   $('simPlay').addEventListener('click', function () { lab.playing = !lab.playing; playLabel(); lab.kick(); });
   $('showP').addEventListener('change', function (e) { lab.showP = e.target.checked; lab.draw(); });
   $('showN').addEventListener('change', function (e) { lab.showN = e.target.checked; lab.draw(); });
+  $('zoomView').addEventListener('change', function (e) { lab.cfg.comobile = !e.target.checked; lab.draw(); });
   playLabel(); readout(lab);
 
   // ───────── Navigation : section en cours ─────────

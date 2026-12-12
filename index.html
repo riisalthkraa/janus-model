@@ -86,13 +86,14 @@
   <div class="prose">
     <p class="step">Essai 1</p>
     <h2>Laisser les deux populations évoluer</h2>
-    <p>On part d'un univers vingt fois plus petit, dense et presque uniforme, et on applique les trois règles pendant qu'il grandit. Aucune force n'est réglée à la main&nbsp;: à chaque pas, le programme résout l'équation de Poisson ∇²φ&nbsp;=&nbsp;ρ₊&nbsp;−&nbsp;ρ₋ sur une grille de 128&nbsp;×&nbsp;128, puis déplace les particules. L'expansion elle-même est calculée, pas imposée&nbsp;: elle accélère si la masse négative domine, ralentit sinon.</p>
+    <p>On part d'un univers vingt fois plus petit, dense et presque uniforme, et on applique les trois règles pendant qu'il grandit. L'image suit l'expansion, comme une carte qu'on agrandirait en même temps que le territoire&nbsp;; la jauge sous l'image donne la taille réelle. Aucune force n'est réglée à la main&nbsp;: à chaque pas, le programme résout l'équation de Poisson ∇²φ&nbsp;=&nbsp;ρ₊&nbsp;−&nbsp;ρ₋ sur une grille de 128&nbsp;×&nbsp;128, puis déplace les particules. L'expansion elle-même est calculée, pas imposée&nbsp;: elle accélère si la masse négative domine, ralentit sinon.</p>
   </div>
 
   <div class="lab">
     <figure class="window lab-sim">
       <canvas id="labSim" width="640" height="640" role="img" aria-label="Simulation interactive des deux populations de masses"></canvas>
       <div class="sim-over" id="simOver" hidden><button class="btn" id="simAgain" type="button">Recommencer</button></div>
+      <figcaption id="gaugeRow"><span>Taille de l'univers</span><span class="gauge" aria-hidden="true"><i id="gauge"></i></span><span id="gaugeTxt">5&nbsp;%</span></figcaption>
     </figure>
 
     <div class="panel">
@@ -112,6 +113,7 @@
       <div class="checks">
         <label><input type="checkbox" id="showP" checked> <span class="key plus"></span>afficher m+</label>
         <label id="showNLabel"><input type="checkbox" id="showN" checked> <span class="key minus"></span>afficher m−</label>
+        <label id="zoomLabel"><input type="checkbox" id="zoomView"> voir l'univers grandir à l'écran</label>
       </div>
       <div class="buttons">
         <button class="btn" id="simPlay" type="button">Pause</button>

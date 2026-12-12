@@ -115,7 +115,11 @@ input[type=range] { accent-color: var(--minus); height: 24px; } #om, #omb { acce
 .readout div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .readout dt { color: var(--muted); } .readout dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .readout small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
-.sim-over { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(9, 14, 38, .55); }
+.sim-over { position: absolute; left: 0; right: 0; bottom: 52px; display: grid; place-items: center; pointer-events: none; }
+.sim-over .btn { pointer-events: auto; box-shadow: 0 2px 14px rgba(0, 0, 0, .5); }
+.gauge { flex: 1; height: 6px; border-radius: 3px; background: #252C4D; overflow: hidden; min-width: 80px; }
+.gauge i { display: block; height: 100%; width: 5%; background: #C5CCE0; }
+#gaugeTxt { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .sim-over[hidden] { display: none; }
 .sim-over .btn { background: #fff; color: var(--ink); border-color: #fff; }
 
