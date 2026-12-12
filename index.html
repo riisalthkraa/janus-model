@@ -22,6 +22,7 @@
     <a href="#supernovae">Supernovae</a>
     <a href="#bao">DESI</a>
     <a href="#bilan">Bilan</a>
+    <a href="#pistes">Pistes</a>
     <a href="#methode">Méthode</a>
   </nav>
 </header>
@@ -36,8 +37,8 @@
     <p class="hero-actions"><a class="btn" href="#structures">Lancer les essais</a> <a class="link" href="#bilan">Aller droit au bilan</a></p>
   </div>
   <figure class="window hero-sim">
-    <canvas id="heroSim" width="560" height="560" role="img" aria-label="Simulation en cours : des particules de masse positive (ambre) et négative (bleu) se séparent et forment un réseau de filaments."></canvas>
-    <figcaption><span><i class="key plus"></i>masses positives</span><span><i class="key minus"></i>masses négatives</span><span class="cap-note">calcul en direct, 32&nbsp;768 particules</span></figcaption>
+    <canvas id="heroSim" width="560" height="560" role="img" aria-label="Simulation en cours : un univers dense grandit ; les particules de masse positive (ambre) et négative (bleu) se séparent et forment un réseau de filaments."></canvas>
+    <figcaption><span><i class="key plus"></i>masses positives</span><span><i class="key minus"></i>masses négatives</span><span class="cap-note">univers en expansion, calcul en direct</span></figcaption>
   </figure>
 
   <ol class="scores" aria-label="Résultat des trois essais">
@@ -84,7 +85,7 @@
   <div class="prose">
     <p class="step">Essai 1</p>
     <h2>Laisser les deux populations évoluer</h2>
-    <p>On part d'un mélange presque uniforme, au repos, et on applique les trois règles. Aucune force n'est réglée à la main&nbsp;: à chaque pas, le programme résout l'équation de Poisson ∇²φ&nbsp;=&nbsp;ρ₊&nbsp;−&nbsp;ρ₋ sur une grille de 128&nbsp;×&nbsp;128, puis déplace les particules.</p>
+    <p>On part d'un univers vingt fois plus petit, dense et presque uniforme, et on applique les trois règles pendant qu'il grandit. Aucune force n'est réglée à la main&nbsp;: à chaque pas, le programme résout l'équation de Poisson ∇²φ&nbsp;=&nbsp;ρ₊&nbsp;−&nbsp;ρ₋ sur une grille de 128&nbsp;×&nbsp;128, puis déplace les particules. L'expansion elle-même est calculée, pas imposée&nbsp;: elle accélère si la masse négative domine, ralentit sinon.</p>
   </div>
 
   <div class="lab">
@@ -99,6 +100,11 @@
         <label class="radio"><input type="radio" name="mode" value="janus" checked> Janus&nbsp;: masses positives et négatives</label>
         <label class="radio"><input type="radio" name="mode" value="newton"> Gravité ordinaire&nbsp;: masses positives seules</label>
       </fieldset>
+      <fieldset>
+        <legend>Cadre</legend>
+        <label class="radio"><input type="radio" name="cadre" value="expansion" checked> Univers en expansion, depuis un état dense</label>
+        <label class="radio"><input type="radio" name="cadre" value="statique"> Boîte statique, sans expansion</label>
+      </fieldset>
       <label class="field" id="muField">Masse négative totale, par rapport à la positive
         <select id="mu"><option value="1">égale (1 pour 1)</option><option value="8" selected>8 fois plus</option><option value="64">64 fois plus</option></select>
       </label>
@@ -112,7 +118,9 @@
       </div>
 
       <dl class="readout" aria-live="off">
-        <div><dt>Temps écoulé</dt><dd><span id="mT">0,0</span> <small>temps de chute libre</small></dd></div>
+        <div id="aRow"><dt>Taille de l'univers</dt><dd><span id="mA">5</span>&nbsp;% <small>de la taille finale</small></dd></div>
+        <div id="qRow"><dt>Expansion</dt><dd><span id="mQ"></span></dd></div>
+        <div id="tRow" hidden><dt>Temps écoulé</dt><dd><span id="mT">0,0</span> <small>temps de chute libre</small></dd></div>
         <div id="mixRow"><dt>Recouvrement des deux populations</dt><dd><span id="mMix">100</span>&nbsp;% <small>100 = mêlées, 0 = séparées</small></dd></div>
         <div><dt>Surface vidée de m+</dt><dd><span id="mVoid">0</span>&nbsp;%</dd></div>
         <div><dt>Impulsion totale</dt><dd><span id="mP">0</span> <small>doit rester ≈ 0</small></dd></div>
@@ -122,9 +130,10 @@
 
   <div class="finding">
     <h3>Ce que l'essai montre</h3>
-    <p><b>Les deux populations se séparent d'elles-mêmes.</b> En deux à trois temps de chute libre, la masse positive se retrouve en filaments et en nœuds, la masse négative en amas logés dans les vides. C'est l'image que Petit décrit depuis ses simulations de 1995, et elle sort bien du calcul.</p>
+    <p><b>Les deux populations se séparent d'elles-mêmes.</b> La masse positive se retrouve en filaments et en nœuds, la masse négative en amas logés dans les vides. C'est l'image que Petit décrit depuis ses simulations de 1995, et elle sort bien du calcul.</p>
+    <p><b>Avec la masse négative dominante, l'expansion accélère et la toile se fige.</b> Les structures se forment tôt, puis l'expansion les étire sans les laisser fusionner. À masses égales, l'expansion garde une vitesse constante et les amas continuent de grossir. En gravité ordinaire, l'expansion ralentit.</p>
     <p><b>Mais ce n'est pas une preuve.</b> Passez en «&nbsp;gravité ordinaire&nbsp;»&nbsp;: des filaments et des vides apparaissent aussi, sans aucune masse négative. Une toile cosmique ne départage donc pas Janus du modèle standard. Ce qui est propre à Janus, c'est que les vides sont <em>occupés</em> par quelque chose qui repousse&nbsp;; cela se teste par les lentilles gravitationnelles, pas par cette image.</p>
-    <p class="limits">Limites du calcul&nbsp;: deux dimensions, boîte fermée sur elle-même, pas d'expansion. À la longue tout fusionne en quelques gros amas, faute d'expansion pour figer la toile&nbsp;; la simulation s'arrête donc à 6 temps de chute libre.</p>
+    <p class="limits">Limites du calcul&nbsp;: c'est un univers à deux dimensions, avec sa propre loi d'expansion (a″&nbsp;=&nbsp;(μ&nbsp;−&nbsp;1)/2a, où μ est le rapport des masses), et une boîte fermée sur elle-même. Les deux populations y partagent la même expansion, ce qui n'est exact qu'à masses égales. En boîte statique, tout finit par fusionner&nbsp;; la simulation s'arrête à 6 temps de chute libre.</p>
   </div>
 </section>
 
@@ -273,6 +282,22 @@
   </div>
 </section>
 
+<!-- ───────────── Aller plus loin ───────────── -->
+<section id="pistes" class="block">
+  <div class="prose">
+    <h2>Peut-on réparer le modèle&nbsp;?</h2>
+    <p>Trois pistes ont été calculées. Aucune ne suffit, mais chacune dit quelque chose de précis sur ce qu'il faudrait.</p>
+  </div>
+  <table class="verdict">
+    <thead><tr><th>Piste</th><th>Résultat</th><th>Ce que le calcul donne</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Compter aussi la matière positive dans l'expansion<small>supernovae + DESI réunis</small></th><td><span class="tag bad">Insuffisant</span></td><td>Le χ² total passe de 650 à 338, contre 57 pour ΛCDM. L'ajustement y parvient en ramenant la masse négative à zéro.</td></tr>
+      <tr><th scope="row">Les galaxies les plus lointaines<small>borne tirée de la formule</small></th><td><span class="tag mid">Contrainte nouvelle</span></td><td>La solution a une taille minimale, donc un décalage maximal z&nbsp;=&nbsp;−1/(2<i>q</i>₀)&nbsp;: 5,7 pour la valeur publiée. Le télescope James Webb a confirmé une galaxie à z&nbsp;=&nbsp;14,44. Il faut donc <i>q</i>₀&nbsp;&gt;&nbsp;−0,035, sauf si une autre ère prend le relais avant.</td></tr>
+      <tr><th scope="row">L'accélération naîtrait de la séparation des deux populations<small>boule de 6&nbsp;000 particules en 3D</small></th><td><span class="tag bad">Non confirmé</span></td><td>Avec ou sans grumeaux, l'expansion moyenne des masses positives reste la même à 5&nbsp;% près, sans changement de régime. En revanche les deux populations ne grandissent pas au même rythme&nbsp;: quand la masse négative domine, la positive s'envole et la négative cale.</td></tr>
+    </tbody>
+  </table>
+</section>
+
 <!-- ───────────── Méthode ───────────── -->
 <section id="methode" class="block">
   <div class="prose">
@@ -287,6 +312,7 @@
         <li><b>Oscillations acoustiques.</b> DESI DR2, 13 mesures et leur covariance (DESI Collaboration, 2025, <a href="https://arxiv.org/abs/2503.14738">arXiv:2503.14738</a>).</li>
         <li><b>Loi d'expansion de Janus.</b> D'Agostini et Petit, <i>Astrophysics and Space Science</i> 363, 139 (2018), <a href="https://doi.org/10.1007/s10509-018-3365-3">doi:10.1007/s10509-018-3365-3</a>.</li>
         <li><b>Simulations d'origine.</b> Petit, <i>Astrophysics and Space Science</i> 226, 273 (1995).</li>
+        <li><b>Galaxie la plus lointaine.</b> MoM-z14, z = 14,44 (Naidu et al., 2025, <a href="https://arxiv.org/abs/2505.11263">arXiv:2505.11263</a>).</li>
         <li><b>Critique et réponse.</b> <a href="https://www.ihes.fr/~damour/publications/JanusJanvier2019-1.pdf">Note de T. Damour, janvier 2019</a>&nbsp;; <a href="https://www.jp-petit.org/papers/cosmo/2019-Progress-in-Physics-detail-calcul.pdf">réponse de J.-P. Petit, 2019</a>.</li>
       </ul>
     </div>
@@ -296,7 +322,7 @@
         <li><b>Paramètres de nuisance.</b> L'éclat absolu des supernovae et la longueur étalon des BAO sont inconnus&nbsp;: on les ajuste séparément pour chaque modèle, de façon exacte. Aucun modèle n'est avantagé.</li>
         <li><b>Modèle standard.</b> Univers plat, matière et constante cosmologique, un paramètre libre.</li>
         <li><b>Simulation.</b> Méthode particule-grille, schéma saute-mouton, transformée de Fourier 128&nbsp;×&nbsp;128, 16&nbsp;384 particules par population. L'impulsion totale affichée sert de contrôle&nbsp;: elle doit rester nulle.</li>
-        <li><b>Vérifications.</b> Le programme retrouve la valeur de Ω<sub>m</sub> publiée par Pantheon+ (0,334&nbsp;±&nbsp;0,018) et l'âge de 15,0 milliards d'années donné dans l'article de 2018. Les tests automatiques sont dans le dossier <code>tests/</code>.</li>
+        <li><b>Vérifications.</b> Le programme retrouve la valeur de Ω<sub>m</sub> publiée par Pantheon+ (0,334&nbsp;±&nbsp;0,018) et l'âge de 15,0 milliards d'années donné dans l'article de 2018. Les tests automatiques sont dans le dossier <code>tests/</code>, les scripts des pistes explorées dans <code>outils/</code>.</li>
       </ul>
     </div>
   </div>

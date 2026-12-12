@@ -5,7 +5,7 @@ Mis à jour : 2026-12-12 (refonte v6, par l'architecte).
 ## État
 - Refonte v6 terminée sur la branche `refonte-v6` (non fusionnée, non poussée sur `main`).
 - Le site en ligne (`main`, GitHub Pages) est toujours la v5.1.
-- 22 tests de physique verts (`node tests/physique.test.js`). Vérifié dans Chrome, bureau et mobile, sans erreur console, 60 images/s.
+- 31 tests de physique verts (`node tests/physique.test.js`). Vérifié dans Chrome, bureau et mobile, sans erreur console, 60 images/s.
 
 ## Prochaine action
 1. RK relit le site en local (double-clic sur `index.html`) et valide le fond : le site ne « prouve » plus Janus, il le teste, et le verdict DESI est un échec.
@@ -13,7 +13,7 @@ Mis à jour : 2026-12-12 (refonte v6, par l'architecte).
 3. Sinon : noter les corrections demandées ici, section « Décisions ».
 
 ## En attente de RK
-- Choisir quelle hypothèse de `HYPOTHESES.md` étudier en premier (H1 à H6). Deux résultats déjà calculés (R1, R2) peuvent être ajoutés au site.
+- RK a demandé « tout » (2026-12-12). Fait : simulation avec expansion, R1 à R4, section « Pistes » du site. Pour H5, H3, H1 : RK doit déposer les catalogues dans `donnees/` (liste dans `HYPOTHESES.md`, section Suite).
 
 ## Décisions (datées)
 - 2026-12-12 : abandon de la v5.1 (forces réglées à la main, libellés orientés). Raison : aucune formule publiée derrière, voir `AUDIT-ET-REFONTE-V6.md`.

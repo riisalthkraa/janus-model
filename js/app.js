@@ -123,48 +123,58 @@
     document.addEventListener('visibilitychange', function () { self.kick(); });
   }
   SimView.prototype.reset = function () {
-    this.sim = new NBody({ grid: 128, side: 128, mu: this.cfg.mu, mode: this.cfg.mode, seed: (Math.random() * 1e9) | 0 });
+    var mu = this.cfg.mode === 'janus' ? this.cfg.mu : 0, ai = 0.05;
+    // vitesse d'expansion initiale : faible, juste suffisante pour atteindre la taille finale quand l'expansion ralentit (μ < 1)
+    this.sim = new NBody({ grid: 128, side: 128, mu: this.cfg.mu, mode: this.cfg.mode, seed: (Math.random() * 1e9) | 0,
+      expansion: this.cfg.expansion, ai: ai, vi2: 0.5 + Math.max(0, 1 - mu) * Math.log(1 / ai) });
+    this.hold = 0;
     this.done = false; this.draw(); if (this.cfg.onreset) this.cfg.onreset(this);
   };
   SimView.prototype.time = function () { return this.sim.t * Math.sqrt(1 + this.sim.mu); };
-  SimView.prototype.draw = function () { this.sim.render(this.img, this.showP, this.showN); this.ctx.putImageData(this.img, 0, 0); };
+  SimView.prototype.finished = function () { return this.sim.exp ? this.sim.a >= 1 : this.time() >= this.cfg.tmax; };
+  SimView.prototype.draw = function () { this.sim.render(this.img, this.showP, this.showN, this.sim.exp ? Math.min(1, this.sim.a) : 1); this.ctx.putImageData(this.img, 0, 0); };
   SimView.prototype.kick = function () {
     var self = this; if (this.raf || !this.playing || !this.visible || this.done || document.hidden) return;
     this.raf = requestAnimationFrame(function tick() {
       self.raf = 0; if (!self.playing || !self.visible || self.done || document.hidden) return;
       self.frame++;
       if (self.cfg.slow && self.frame % 2) { self.raf = requestAnimationFrame(tick); return; }
+      if (self.hold) { if (--self.hold === 0) self.reset(); self.raf = requestAnimationFrame(tick); return; }
       self.sim.step(); self.draw();
       if (self.cfg.ontick) self.cfg.ontick(self);
-      if (self.time() >= self.cfg.tmax) { if (self.cfg.loop) self.reset(); else { self.done = true; if (self.cfg.ondone) self.cfg.ondone(self); } }
+      if (self.finished()) { if (self.cfg.loop) self.hold = 200; else { self.done = true; if (self.cfg.ondone) self.cfg.ondone(self); } }
       self.raf = requestAnimationFrame(tick);
     });
   };
 
   // ouverture : boucle silencieuse
-  var hero = new SimView($('heroSim'), { mu: 8, mode: 'janus', tmax: 4.4, loop: true, slow: true });
+  var hero = new SimView($('heroSim'), { mu: 8, mode: 'janus', tmax: 4.4, loop: true, expansion: true });
   if (reduced) { // pas d'animation : on avance jusqu'à la toile, puis image fixe
-    (function adv(n) { for (var i = 0; i < 15; i++) hero.sim.step(); hero.draw(); if (n > 1) setTimeout(function () { adv(n - 1); }, 0); })(11);
+    (function adv(n) { for (var i = 0; i < 28; i++) hero.sim.step(); hero.draw(); if (n > 1) setTimeout(function () { adv(n - 1); }, 0); })(11);
   }
 
   // essai 1
   function readout(v) {
     var m = v.sim.measure();
+    var ex = v.sim.exp; $('tRow').hidden = ex; $('aRow').hidden = $('qRow').hidden = !ex;
+    $('mA').textContent = fr(Math.min(1, m.a) * 100, 0);
+    $('mQ').textContent = (m.q < -0.005 ? 'accélère' : m.q > 0.005 ? 'ralentit' : 'vitesse constante') + ' (q = ' + fr(m.q, 2) + ')';
     $('mT').textContent = fr(m.t, 1); $('mMix').textContent = fr(m.melange * 100, 0); $('mVoid').textContent = fr(m.vides * 100, 0);
     $('mP').textContent = m.impulsion < 1e-6 ? '0' : m.impulsion.toExponential(0).replace('.', ',');
   }
-  var lab = new SimView($('labSim'), { mu: 8, mode: 'janus', tmax: 6,
+  var lab = new SimView($('labSim'), { mu: 8, mode: 'janus', tmax: 6, expansion: true,
     ontick: function (v) { if (v.frame % 6 === 0) readout(v); },
     ondone: function (v) { readout(v); $('simOver').hidden = false; $('simPlay').disabled = true; },
     onreset: function (v) { if ($('simOver')) { $('simOver').hidden = true; $('simPlay').disabled = false; readout(v); } } });
   function playLabel() { $('simPlay').textContent = lab.playing ? 'Pause' : (lab.sim.steps ? 'Reprendre' : 'Lancer'); }
   function restart() {
     lab.cfg.mode = document.querySelector('input[name=mode]:checked').value; lab.cfg.mu = +$('mu').value;
+    lab.cfg.expansion = document.querySelector('input[name=cadre]:checked').value === 'expansion';
     var newton = lab.cfg.mode === 'newton';
     $('muField').hidden = $('showNLabel').hidden = $('mixRow').hidden = newton;
     lab.reset(); if (!reduced) lab.playing = true; playLabel(); lab.kick();
   }
-  document.querySelectorAll('input[name=mode]').forEach(function (r) { r.addEventListener('change', restart); });
+  document.querySelectorAll('input[name=mode], input[name=cadre]').forEach(function (r) { r.addEventListener('change', restart); });
   $('mu').addEventListener('change', restart); $('simReset').addEventListener('click', restart); $('simAgain').addEventListener('click', restart);
   $('simPlay').addEventListener('click', function () { lab.playing = !lab.playing; playLabel(); lab.kick(); });
   $('showP').addEventListener('change', function (e) { lab.showP = e.target.checked; lab.draw(); });

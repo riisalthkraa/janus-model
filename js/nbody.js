@@ -6,7 +6,17 @@
  *   accélération des m+ :  −∇φ        accélération des m− :  +∇φ
  * Les forces ne sont jamais réglées à la main : tout sort de cette équation.
  *
- * Limites assumées : 2D (gravité en 1/r), boîte statique sans expansion, départ froid.
+ * Deux cadres :
+ *  - boîte statique (comme les simulations de Petit, 1995) ;
+ *  - univers en expansion depuis un état dense (« Big Bang »), en coordonnées comobiles.
+ *    En 2D la gravité est en 1/r et l'équation de Friedmann newtonienne devient
+ *        a'' = (μ − 1) / (2a)        (μ = masse négative totale / masse positive totale, 4πG = 1)
+ *    μ > 1 : expansion accélérée ; μ = 1 : expansion à vitesse constante ; μ < 1 : ralentie.
+ *    Mouvement propre :  x'' + 2H x' = ∓∇ψ / a²   avec ∇²ψ = ρ+ − ρ− (densités comobiles).
+ *    Approximation assumée : les deux populations partagent le même facteur d'échelle a(t),
+ *    celui que voient les masses positives. Ce n'est exact que pour μ = 1.
+ *
+ * Limites assumées : 2D, départ froid.
  */
 (function (root) {
   'use strict';
@@ -71,6 +81,8 @@
     this.rhoP = new Float32Array(N * N); this.rhoN = new Float32Array(N * N);
     this.fft = makeFFT(N);
     this.t = 0; this.steps = 0;
+    this.exp = !!opts.expansion;
+    this.a = this.exp ? (opts.ai || 0.15) : 1; this.ad = this.exp ? Math.sqrt(opts.vi2 || 2.5) : 0; // taille et vitesse d'expansion initiales
     this.dt0 = 0.035 / Math.sqrt(1 + this.mu);   // fraction du temps dynamique 1/√(ρ totale)
     // noyau de Green lissé (longueur ≈ 1,2 maille)
     var kern = this.kern = new Float64Array(N * N), rs = 1.2 / N;
@@ -128,7 +140,10 @@
     var vmax = 0;
     for (i = 0; i < n; i++) { var v2 = vx[i] * vx[i] + vy[i] * vy[i]; if (v2 > vmax) vmax = v2; }
     vmax = Math.sqrt(vmax);
-    var dt = Math.min(this.dt0, vmax > 0 ? 0.4 / (N * vmax) : this.dt0);
+    var a = this.a, H = this.ad / a, ia2 = 1 / (a * a);
+    var dt = Math.min(this.dt0 * a, vmax > 0 ? 0.4 / (N * vmax) : 1);
+    if (this.exp) dt = Math.min(dt, 0.01 * a / this.ad);
+    var drag = 1 / (1 + 2 * H * dt); // frottement de Hubble (schéma implicite, stable)
     for (i = 0; i < n; i++) {
       var fx = x[i] * N, fy = y[i] * N, ix = fx | 0, iy = fy | 0, dx = fx - ix, dy = fy - iy;
       if (ix >= N) ix = N - 1; if (iy >= N) iy = N - 1;
@@ -137,10 +152,11 @@
       var ax = gx[iy * N + ix] * w00 + gx[iy * N + jx] * w10 + gx[jy * N + ix] * w01 + gx[jy * N + jx] * w11;
       var ay = gy[iy * N + ix] * w00 + gy[iy * N + jx] * w10 + gy[jy * N + ix] * w01 + gy[jy * N + jx] * w11;
       var sgn = i < this.np ? 1 : -1;       // les m− voient le champ opposé
-      vx[i] += sgn * ax * dt; vy[i] += sgn * ay * dt;
+      vx[i] = (vx[i] + sgn * ax * ia2 * dt) * drag; vy[i] = (vy[i] + sgn * ay * ia2 * dt) * drag;
       var nx = x[i] + vx[i] * dt, ny = y[i] + vy[i] * dt;
       x[i] = nx - Math.floor(nx); y[i] = ny - Math.floor(ny);
     }
+    if (this.exp) { this.ad += (this.mu - 1) / (2 * a) * dt; this.a += this.ad * dt; }
     this.t += dt; this.steps++;
     this.field();
   };
@@ -161,17 +177,19 @@
     var px = 0, py = 0, pa = 0, n = this.np + this.nn;
     for (i = 0; i < n; i++) { var m = i < this.np ? this.mp : this.mn; px += m * this.vx[i]; py += m * this.vy[i]; pa += m * Math.hypot(this.vx[i], this.vy[i]); }
     return { corr: this.nn && sqq > 0 ? spq / Math.sqrt(spp * sqq) : 0, vides: voids / M, melange: mix / M, amas: p2 / M / (mp * mp),
-             impulsion: pa > 0 ? Math.hypot(px, py) / pa : 0, t: this.t * Math.sqrt(1 + this.mu) };
+             impulsion: pa > 0 ? Math.hypot(px, py) / pa : 0, t: this.t * Math.sqrt(1 + this.mu),
+             a: this.a, q: this.exp ? -(this.mu - 1) / (2 * this.ad * this.ad) : 0 };
   };
 
   // Rendu dans un ImageData carré : m+ ambre, m− bleu, additif.
-  NBody.prototype.render = function (img, showP, showN) {
-    var W = img.width, d = img.data, n = this.np + this.nn, i, k;
+  // zoom < 1 : la boîte est dessinée à l'échelle zoom, centrée (pour montrer l'expansion).
+  NBody.prototype.render = function (img, showP, showN, zoom) {
+    var W = img.width, d = img.data, n = this.np + this.nn, i, k, z = zoom || 1, o = (1 - z) / 2;
     var accP = this._accP && this._accP.length === W * W ? this._accP : (this._accP = new Uint16Array(W * W));
     var accN = this._accN && this._accN.length === W * W ? this._accN : (this._accN = new Uint16Array(W * W));
     accP.fill(0); accN.fill(0);
-    for (i = 0; i < n; i++) { k = ((this.y[i] * W) | 0) * W + ((this.x[i] * W) | 0); if (i < this.np) accP[k]++; else accN[k]++; }
-    var gain = W * W / this.np * 0.55; // luminosité indépendante de la résolution
+    for (i = 0; i < n; i++) { k = (((o + this.y[i] * z) * W) | 0) * W + (((o + this.x[i] * z) * W) | 0); if (i < this.np) accP[k]++; else accN[k]++; }
+    var gain = W * W / this.np * 0.55 * Math.max(z * z, 0.12); // luminosité indépendante de la résolution
     for (i = 0, k = 0; i < W * W; i++, k += 4) {
       var p = showP ? 1 - Math.exp(-accP[i] * gain) : 0, q = showN ? 1 - Math.exp(-accN[i] * gain) : 0;
       d[k]     = 9  + 246 * p + 60 * q;

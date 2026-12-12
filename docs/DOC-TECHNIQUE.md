@@ -14,7 +14,7 @@ js/cosmo.js           lois d'expansion Janus et ΛCDM, χ² supernovae et BAO, m
 js/nbody.js           simulation particule-grille à deux populations + FFT + mesures + rendu
 js/charts.js          traceur de graphiques sur canvas
 js/app.js             interface : curseurs, graphiques, boucles de simulation
-tests/physique.test.js  22 tests (node, sans dépendance)
+tests/physique.test.js  31 tests (node, sans dépendance)
 outils/analyse_complete.py  analyse de référence sur les 1 580 SNe (covariance complète) + BAO
 outils/export.py      regroupe les SNe en 34 intervalles, projette la covariance, écrit js/data.js
 docs/                 cette documentation

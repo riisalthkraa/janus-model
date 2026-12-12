@@ -23,6 +23,16 @@ Dans a(u) = α² ch²(u), la taille minimale est atteinte en u = 0, donc le déc
 - le meilleur ajustement supernovae (−0,021 ± 0,015) respecte cette borne ; la valeur publiée non.
 Réserve : les auteurs raccordent cette solution à une ère antérieure ; à vérifier dans l'article avant de l'afficher sur le site.
 
+### R3. H4 testée : la séparation ne crée pas l'accélération (limite newtonienne)
+Script `outils/boule_3d_h4.c` : boule isolée 3D, 3 000 m+ et 3 000 m−, vitesses de Hubble initiales, sommation directe.
+Comparaison du rayon médian des m+ entre une version lisse (sans grumeaux) et une version grumeleuse :
+- μ = 0,5 : 3,00 contre 2,92 à t = 3 ; μ = 2 : 5,11 contre 5,35. Écart ≤ 5 %, aucun changement de régime.
+- Découverte annexe : les deux populations n'ont pas la même expansion. Pour μ = 2, les m+ s'envolent (accélération) pendant que les m− calent puis se recontractent. Un facteur d'échelle commun n'est exact que pour μ = 1.
+Conclusion : en gravité newtonienne, l'expansion moyenne ne dépend que de la densité nette. H4 ne peut survivre que par un effet proprement relativiste (couplage des deux métriques), hors de portée d'une simulation N-corps.
+
+### R4. Simulation avec expansion depuis un état dense (dans le site)
+Univers 2D cohérent : a'' = (μ − 1)/(2a). Résultat : avec μ > 1 la toile se forme tôt puis se fige (q ≈ −0,16 en fin de course) ; à μ = 1 expansion à vitesse constante et amas qui grossissent ; en gravité ordinaire, expansion ralentie.
+
 ## Hypothèses à tester (signatures propres à Janus)
 
 ### H1. Des vides plus répulsifs que le vide
@@ -35,7 +45,7 @@ Une masse négative dévie la lumière vers l'extérieur. Calculer le cisailleme
 ### H3. Supernovae vues à travers les vides
 Si les vides contiennent de la masse négative, une supernova vue à travers beaucoup de vides doit paraître plus faible. Test : résidus Pantheon+ en fonction de la part de vide traversée (catalogues de vides SDSS/DESI). ΛCDM prédit un effet minuscule.
 
-### H4. L'accélération comme effet de la séparation (pari théorique)
+### H4. L'accélération comme effet de la séparation (pari théorique) — TESTÉE, voir R3 : non confirmée
 Idée : tant que m+ et m− sont mêlées, leurs effets se compensent et l'univers ralentit comme un univers de matière. Quand elles se séparent (formation des structures, z ≈ 1), nous ne mesurons plus l'expansion que depuis nos filaments, bordés de vides répulsifs : expansion apparente accélérée. La transition coïnciderait naturellement avec la formation des structures.
 Test : simulation avec expansion, mesure de l'expansion effective vue depuis les régions m+, puis confrontation aux BAO. Spéculatif ; c'est la seule piste qui attaque l'échec DESI de front.
 
@@ -45,7 +55,11 @@ Galaxie dans une cavité de m− : accélération supplémentaire g = (4πG/3)|�
 ### H6. Le fond diffus
 Calculer la taille angulaire de l'horizon sonore dans la géométrie de Janus (univers ouvert). Sans ce calcul, le modèle reste hors course face au test le plus précis.
 
-## Ordre conseillé
-1. H3 puis H1 : données publiques, calcul court, signature unique.
-2. H5 : une semaine, verdict net.
-3. H4 : le plus ambitieux, à lancer seulement si RK veut un vrai travail de recherche.
+## Suite (RK a demandé « tout » le 2026-12-12)
+Fait : R1, R2, R3 (H4), R4 (simulation avec expansion).
+Reste, bloqué par l'accès aux données (l'espace de travail de l'architecte n'atteint que GitHub) :
+- H5 : catalogue SPARC (astroweb.cwru.edu/SPARC, fichier Rotmod_LTG.zip) — à déposer dans `donnees/` par RK.
+- H3 : catalogue de vides (ex. vides SDSS de Mao et al. 2017 ou DESIVAST) — à déposer dans `donnees/`.
+- H1 : profils de vitesse Cosmicflows-4 — à déposer dans `donnees/`.
+- H2 : calcul théorique faisable sans données ; comparaison à faire sur valeurs publiées.
+- H6 : non calculable avec la solution publiée (elle s'arrête à z_max, voir R2) ; demande l'ère antérieure du modèle.

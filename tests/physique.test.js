@@ -45,4 +45,12 @@ near('BAO : Ωm ΛCDM (DESI publie 0,297 ± 0,009)', bL.x, 0.297, 0.003); near('
   s.x[0] = 0.62; s.y[0] = 0.5; s.x[64] = 0.38; s.y[64] = 0.5; s.vx.fill(0); s.vy.fill(0); s.field(); s.step();
   console.log((s.vx[0] < 0 ? (ok++, 'ok   ') : (ko++, 'ÉCHEC')) + '  Signe : m+ attirée par un amas m+');
   console.log((s.vx[64] < 0 ? (ok++, 'ok   ') : (ko++, 'ÉCHEC')) + '  Signe : m− repoussée par un amas m+'); })();
+// 10. Expansion : la loi de Friedmann 2D  a'² − (μ−1)·ln a  doit rester constante ; l'impulsion aussi
+[['janus', 8], ['janus', 1], ['newton', 0]].forEach(function (c) {
+  var s = new NB.NBody({ grid: 64, side: 64, mu: c[1], mode: c[0], seed: 2, expansion: true, ai: 0.05, vi2: 0.5 + Math.max(0, 1 - c[1]) * Math.log(20) });
+  var e0 = s.ad * s.ad - (s.mu - 1) * Math.log(s.a); while (s.a < 1) s.step();
+  near('Expansion ' + c[0] + ' μ=' + c[1] + ' : intégrale de Friedmann conservée', s.ad * s.ad - (s.mu - 1) * Math.log(s.a), e0, 0.02 * (Math.abs(e0) + 1));
+  near('Expansion ' + c[0] + ' μ=' + c[1] + ' : impulsion ≈ 0', s.measure().impulsion, 0, 1e-6);
+  var q = s.measure().q; console.log(((c[1] > 1 ? q < 0 : c[1] === 1 ? q === 0 : q > 0) ? (ok++, 'ok   ') : (ko++, 'ÉCHEC')) + '  Expansion ' + c[0] + ' μ=' + c[1] + ' : signe de q correct (' + q.toFixed(2) + ')');
+});
 console.log('\n' + ok + ' tests réussis, ' + ko + ' en échec'); process.exit(ko ? 1 : 0);
