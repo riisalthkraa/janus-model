@@ -53,4 +53,17 @@ near('BAO : Ωm ΛCDM (DESI publie 0,297 ± 0,009)', bL.x, 0.297, 0.003); near('
   near('Expansion ' + c[0] + ' μ=' + c[1] + ' : impulsion ≈ 0', s.measure().impulsion, 0, 1e-6);
   var q = s.measure().q; console.log(((c[1] > 1 ? q < 0 : c[1] === 1 ? q === 0 : q > 0) ? (ok++, 'ok   ') : (ko++, 'ÉCHEC')) + '  Expansion ' + c[0] + ' μ=' + c[1] + ' : signe de q correct (' + q.toFixed(2) + ')');
 });
+// 11. Big Bang libre : champ du système isolé = formule exacte du disque uniforme, a_r = −(1 − μ)·r/(2π)
+var BB = require('../js/bigbang.js').BigBang;
+[['newton', 0], ['janus', 8]].forEach(function (c) {
+  var s = new BB({ side: 128, mu: c[1], mode: c[0], seed: 4 }), sum = 0, n = 0, i;
+  for (i = 0; i < s.np; i += 7) { var r = Math.hypot(s.x[i], s.y[i]); if (r < 0.3 || r > 0.7) continue; var a = s.accel(i); sum += (a[0] * s.x[i] + a[1] * s.y[i]) / (r * r); n++; }
+  var want = -(1 - c[1]) / (2 * Math.PI); near('Big Bang ' + c[0] + ' μ=' + c[1] + ' : gravité initiale', sum / n, want, 0.1 * Math.abs(want));
+});
+(function () { var s = new BB({ side: 96, mu: 8, mode: 'janus', seed: 3 }); while (!s.finished()) s.step(); var m = s.measure();
+  near('Big Bang μ=8 : impulsion conservée', m.impulsion, 0, 1e-6);
+  console.log((m.qP < 0 ? (ok++, 'ok   ') : (ko++, 'ÉCHEC')) + '  Big Bang μ=8 : la matière positive accélère (q = ' + m.qP.toFixed(2) + ')');
+  console.log((m.sizeN < 2 ? (ok++, 'ok   ') : (ko++, 'ÉCHEC')) + '  Big Bang μ=8 : la masse négative reste groupée (× ' + m.sizeN.toFixed(2) + ')'); })();
+(function () { var s = new BB({ side: 96, mu: 0, mode: 'newton', seed: 3 }); while (!s.finished()) s.step(); var m = s.measure();
+  console.log((m.qP > 0 ? (ok++, 'ok   ') : (ko++, 'ÉCHEC')) + '  Big Bang gravité ordinaire : l\'expansion ralentit (q = ' + m.qP.toFixed(2) + ')'); })();
 console.log('\n' + ok + ' tests réussis, ' + ko + ' en échec'); process.exit(ko ? 1 : 0);

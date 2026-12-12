@@ -38,12 +38,12 @@
     <p class="hero-actions"><a class="btn" href="#structures">Lancer les essais</a> <a class="link" href="#bilan">Aller droit au bilan</a></p>
   </div>
   <figure class="window hero-sim">
-    <canvas id="heroSim" width="560" height="560" role="img" aria-label="Simulation en cours : un univers dense grandit ; les particules de masse positive (ambre) et négative (bleu) se séparent et forment un réseau de filaments."></canvas>
-    <figcaption><span><i class="key plus"></i>masses positives</span><span><i class="key minus"></i>masses négatives</span><span class="cap-note">calcul en direct, la vue suit l'expansion</span></figcaption>
+    <canvas id="heroSim" width="560" height="560" role="img" aria-label="Simulation en cours : un amas dense des deux populations se dilate ; la matière positive (ambre) est chassée vers l'extérieur, la masse négative (bleu) reste groupée au centre."></canvas>
+    <figcaption><span><i class="key plus"></i>masses positives</span><span><i class="key minus"></i>masses négatives</span><span class="cap-note">Big Bang calculé en direct, masse négative 8 fois plus abondante</span></figcaption>
   </figure>
 
   <ol class="scores" aria-label="Résultat des trois essais">
-    <li><a href="#structures"><span class="tag mid">Cohérent, pas décisif</span><strong>Formation des structures</strong><span>Les deux populations se séparent et dessinent filaments et vides. La gravité ordinaire en dessine aussi.</span></a></li>
+    <li><a href="#structures"><span class="tag mid">Cohérent, pas décisif</span><strong>Formation des structures</strong><span>Les deux populations se séparent d'elles-mêmes. Mais la toile de filaments n'apparaît que dans des cas particuliers, et la gravité ordinaire en dessine aussi.</span></a></li>
     <li><a href="#supernovae"><span class="tag mid">Passable</span><strong>1&nbsp;580 supernovae</strong><span>La courbe de Janus suit les données, mais nettement moins bien que le modèle standard&nbsp;: Δχ²&nbsp;=&nbsp;<b data-v="dsn" data-d="0">46</b>.</span></a></li>
     <li><a href="#bao"><span class="tag bad">Échec</span><strong>Mesures DESI 2025</strong><span>La loi d'expansion publiée manque les 13 mesures de très loin&nbsp;: χ²&nbsp;=&nbsp;<b data-v="bao.janus.chi2" data-d="0">569</b> au mieux, contre <b data-v="bao.lcdm.chi2" data-d="0">10</b>.</span></a></li>
   </ol>
@@ -86,7 +86,7 @@
   <div class="prose">
     <p class="step">Essai 1</p>
     <h2>Laisser les deux populations évoluer</h2>
-    <p>On part d'un univers vingt fois plus petit, dense et presque uniforme, et on applique les trois règles pendant qu'il grandit. L'image suit l'expansion, comme une carte qu'on agrandirait en même temps que le territoire&nbsp;; la jauge sous l'image donne la taille réelle. Aucune force n'est réglée à la main&nbsp;: à chaque pas, le programme résout l'équation de Poisson ∇²φ&nbsp;=&nbsp;ρ₊&nbsp;−&nbsp;ρ₋ sur une grille de 128&nbsp;×&nbsp;128, puis déplace les particules. L'expansion elle-même est calculée, pas imposée&nbsp;: elle accélère si la masse négative domine, ralentit sinon.</p>
+    <p>On part d'un amas dense et presque uniforme des deux populations, lancé en expansion, et on applique les trois règles. Rien d'autre n'est imposé&nbsp;: ni force réglée à la main, ni loi d'expansion écrite d'avance. À chaque pas, le programme calcule la gravité de toutes les masses sur une grille, puis déplace les particules. Si l'ensemble grandit, accélère ou retombe, c'est le calcul qui le décide.</p>
   </div>
 
   <div class="lab">
@@ -104,7 +104,8 @@
       </fieldset>
       <fieldset>
         <legend>Cadre</legend>
-        <label class="radio"><input type="radio" name="cadre" value="expansion" checked> Univers en expansion, depuis un état dense</label>
+        <label class="radio"><input type="radio" name="cadre" value="bigbang" checked> Big Bang&nbsp;: un amas dense lancé en expansion, rien d'imposé ensuite</label>
+        <label class="radio"><input type="radio" name="cadre" value="expansion"> Morceau d'univers sans bord, l'image suit l'expansion</label>
         <label class="radio"><input type="radio" name="cadre" value="statique"> Boîte statique, sans expansion</label>
       </fieldset>
       <label class="field" id="muField">Masse négative totale, par rapport à la positive
@@ -113,7 +114,6 @@
       <div class="checks">
         <label><input type="checkbox" id="showP" checked> <span class="key plus"></span>afficher m+</label>
         <label id="showNLabel"><input type="checkbox" id="showN" checked> <span class="key minus"></span>afficher m−</label>
-        <label id="zoomLabel"><input type="checkbox" id="zoomView"> voir l'univers grandir à l'écran</label>
       </div>
       <div class="buttons">
         <button class="btn" id="simPlay" type="button">Pause</button>
@@ -121,22 +121,24 @@
       </div>
 
       <dl class="readout" aria-live="off">
+        <div id="bbP"><dt>Matière positive</dt><dd>× <span id="mSP">1,0</span> <small id="mQP"></small></dd></div>
+        <div id="bbN"><dt>Masse négative</dt><dd>× <span id="mSN">1,0</span> <small id="mQN"></small></dd></div>
         <div id="aRow"><dt>Taille de l'univers</dt><dd><span id="mA">5</span>&nbsp;% <small>de la taille finale</small></dd></div>
         <div id="qRow"><dt>Expansion</dt><dd><span id="mQ"></span></dd></div>
         <div id="tRow" hidden><dt>Temps écoulé</dt><dd><span id="mT">0,0</span> <small>temps de chute libre</small></dd></div>
         <div id="mixRow"><dt>Recouvrement des deux populations</dt><dd><span id="mMix">100</span>&nbsp;% <small>100 = mêlées, 0 = séparées</small></dd></div>
-        <div><dt>Surface vidée de m+</dt><dd><span id="mVoid">0</span>&nbsp;%</dd></div>
-        <div><dt>Impulsion totale</dt><dd><span id="mP">0</span> <small>doit rester ≈ 0</small></dd></div>
+        <div id="voidRow"><dt>Surface vidée de m+</dt><dd><span id="mVoid">0</span>&nbsp;%</dd></div>
+        <div><dt>Dérive de l'impulsion totale</dt><dd><span id="mP">0</span> <small>doit rester ≈ 0</small></dd></div>
       </dl>
     </div>
   </div>
 
   <div class="finding">
     <h3>Ce que l'essai montre</h3>
-    <p><b>Les deux populations se séparent d'elles-mêmes.</b> La masse positive se retrouve en filaments et en nœuds, la masse négative en amas logés dans les vides. C'est l'image que Petit décrit depuis ses simulations de 1995, et elle sort bien du calcul.</p>
-    <p><b>Avec la masse négative dominante, l'expansion accélère et la toile se fige.</b> Les structures se forment tôt, puis l'expansion les étire sans les laisser fusionner. À masses égales, l'expansion garde une vitesse constante et les amas continuent de grossir. En gravité ordinaire, l'expansion ralentit.</p>
-    <p><b>Mais ce n'est pas une preuve.</b> Passez en «&nbsp;gravité ordinaire&nbsp;»&nbsp;: des filaments et des vides apparaissent aussi, sans aucune masse négative. Une toile cosmique ne départage donc pas Janus du modèle standard. Ce qui est propre à Janus, c'est que les vides sont <em>occupés</em> par quelque chose qui repousse&nbsp;; cela se teste par les lentilles gravitationnelles, pas par cette image.</p>
-    <p class="limits">Limites du calcul&nbsp;: c'est un univers à deux dimensions, avec sa propre loi d'expansion (a″&nbsp;=&nbsp;(μ&nbsp;−&nbsp;1)/2a, où μ est le rapport des masses), et une boîte fermée sur elle-même. Les deux populations y partagent la même expansion, ce qui n'est exact qu'à masses égales. En boîte statique, tout finit par fusionner&nbsp;; la simulation s'arrête à 6 temps de chute libre.</p>
+    <p><b>Les deux populations se séparent d'elles-mêmes, toujours.</b> Aucune séparation n'est mise au départ&nbsp;; elle apparaît en quelques instants, parce que deux masses de signes opposés se fuient.</p>
+    <p><b>Quand la masse négative domine, elles ne grandissent pas ensemble.</b> La matière positive est chassée vers l'extérieur en une coquille qui accélère, pendant que la masse négative, qui s'attire elle-même, reste groupée au centre. C'est l'accélération de l'expansion vue par Janus, et elle sort bien du calcul. Mais ce n'est pas la toile de filaments et de vides que montrent les relevés de galaxies.</p>
+    <p><b>La toile mêlée n'apparaît qu'à masses égales</b>, où les deux populations grandissent au même rythme, ou dans le morceau d'univers sans bord, où l'on force les deux populations à partager la même expansion. Et passez en «&nbsp;gravité ordinaire&nbsp;»&nbsp;: des filaments et des vides apparaissent aussi, sans aucune masse négative. Une toile cosmique ne départage donc pas Janus du modèle standard.</p>
+    <p class="limits">Limites du calcul&nbsp;: deux dimensions, et un amas fini qui a un bord, ce que l'univers réel n'a pas. Le «&nbsp;morceau d'univers sans bord&nbsp;» corrige ce défaut mais impose une expansion commune (a″&nbsp;=&nbsp;(μ&nbsp;−&nbsp;1)/2a), exacte seulement à masses égales. Aucun des deux cadres n'est l'univers&nbsp;; ensemble, ils encadrent ce que disent les trois règles.</p>
   </div>
 </section>
 
@@ -302,7 +304,7 @@
   <table class="verdict">
     <thead><tr><th>Épreuve</th><th>Résultat</th><th>Ce qu'on peut en dire</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Formation des structures<small>simulation de cette page</small></th><td><span class="tag mid">Cohérent, pas décisif</span></td><td>Séparation spontanée des deux populations, filaments et vides. La gravité ordinaire donne aussi une toile&nbsp;: l'image seule ne tranche pas.</td></tr>
+      <tr><th scope="row">Formation des structures<small>simulation de cette page</small></th><td><span class="tag mid">Cohérent, pas décisif</span></td><td>Séparation spontanée des deux populations. Avec la masse négative dominante, la matière positive est chassée en coquille accélérée plutôt qu'en toile. La gravité ordinaire donne aussi une toile&nbsp;: l'image seule ne tranche pas.</td></tr>
       <tr><th scope="row">Âge de l'univers<small>formule exacte</small></th><td><span class="tag ok">Compatible</span></td><td>Environ 15 milliards d'années pour H₀&nbsp;=&nbsp;70, plus que les plus vieilles étoiles. ΛCDM passe aussi.</td></tr>
       <tr><th scope="row">Supernovae Pantheon+<small>1&nbsp;580 objets</small></th><td><span class="tag mid">Passable</span></td><td>Ajustement acceptable, mais <span data-v="dsn" data-d="0">46</span> points de χ² derrière ΛCDM à nombre de paramètres égal, et pas meilleur qu'un univers vide.</td></tr>
       <tr><th scope="row">Oscillations acoustiques DESI DR2<small>13 mesures</small></th><td><span class="tag bad">Échec</span></td><td>La loi d'expansion à un paramètre est incompatible avec les mesures, quel que soit <i>q</i>₀.</td></tr>
@@ -391,7 +393,7 @@
       <ul class="sources">
         <li><b>Paramètres de nuisance.</b> L'éclat absolu des supernovae et la longueur étalon des BAO sont inconnus&nbsp;: on les ajuste séparément pour chaque modèle, de façon exacte. Aucun modèle n'est avantagé.</li>
         <li><b>Modèle standard.</b> Univers plat, matière et constante cosmologique, un paramètre libre.</li>
-        <li><b>Simulation.</b> Méthode particule-grille, schéma saute-mouton, transformée de Fourier 128&nbsp;×&nbsp;128, 16&nbsp;384 particules par population. L'impulsion totale affichée sert de contrôle&nbsp;: elle doit rester nulle.</li>
+        <li><b>Simulation.</b> Méthode particule-grille, transformée de Fourier, environ 13&nbsp;000 à 16&nbsp;000 particules par population. Pour le Big Bang, le champ de gravité est celui d'un système isolé (noyau exact, sans images périodiques) et l'expansion n'est pas prescrite. L'impulsion totale affichée sert de contrôle&nbsp;: elle ne doit pas varier.</li>
         <li><b>Vérifications.</b> Le programme retrouve la valeur de Ω<sub>m</sub> publiée par Pantheon+ (0,334&nbsp;±&nbsp;0,018) et l'âge de 15,0 milliards d'années donné dans l'article de 2018. Les tests automatiques sont dans le dossier <code>tests/</code>, les scripts des pistes explorées dans <code>outils/</code>.</li>
       </ul>
     </div>
@@ -407,6 +409,7 @@
 <script src="js/sparc.js"></script>
 <script src="js/cosmo.js"></script>
 <script src="js/nbody.js"></script>
+<script src="js/bigbang.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/app.js"></script>
 </body>

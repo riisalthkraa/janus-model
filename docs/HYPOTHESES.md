@@ -73,6 +73,9 @@ Amplitude observée / ΛCDM : 0,79 ± 0,12 (Kovács 2022), 1,03 ± 0,22 et 1,02 
 ### R9. Pesée de la masse négative : incohérence
 Ω− réclamé : expansion publiée 0,22 ; supernovae 0,09 ; DESI ≤ 0,05 ; lentilles des vides ≈ 0,25 ; galaxies 36 000 (local). Point favorable : expansion publiée et lentilles s'accordent, près de la densité de matière noire du modèle standard.
 
+### R10. Big Bang libre en 2D (dans le site, `js/bigbang.js`)
+Amas isolé, même vitesse de Hubble initiale pour les deux populations, rien de prescrit ensuite. μ = 8 : m+ en coquille accélérée (q ≈ −0,27), m− groupée au centre (taille × 0,8). μ = 1 : cellules mêlées, les deux populations grandissent ensemble. Gravité ordinaire : toile, expansion ralentie (q ≈ +0,45). Confirme R3 en 2D : pas d'expansion commune dès que μ ≠ 1.
+
 ### H6 Fond diffus : non calculable avec la solution publiée (elle s'arrête à z_max, voir R2).
 
 ## Ce qui resterait à faire (non décidé)

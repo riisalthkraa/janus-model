@@ -142,6 +142,8 @@
   }
   SimView.prototype.reset = function () {
     var mu = this.cfg.mode === 'janus' ? this.cfg.mu : 0, ai = 0.05;
+    if (this.cfg.bigbang) { this.sim = new BigBang({ side: 128, mu: this.cfg.mu, mode: this.cfg.mode, seed: (Math.random() * 1e9) | 0, rstop: 10 });
+      this.hold = 0; this.done = false; this.draw(); if (this.cfg.onreset) this.cfg.onreset(this); return; }
     // vitesse d'expansion initiale : faible, juste suffisante pour atteindre la taille finale quand l'expansion ralentit (μ < 1)
     this.sim = new NBody({ grid: 128, side: 128, mu: this.cfg.mu, mode: this.cfg.mode, seed: (Math.random() * 1e9) | 0,
       expansion: this.cfg.expansion, ai: ai, vi2: 0.5 + Math.max(0, 1 - mu) * Math.log(1 / ai) });
@@ -149,7 +151,7 @@
     this.done = false; this.draw(); if (this.cfg.onreset) this.cfg.onreset(this);
   };
   SimView.prototype.time = function () { return this.sim.t * Math.sqrt(1 + this.sim.mu); };
-  SimView.prototype.finished = function () { return this.sim.exp ? this.sim.a >= 1 : this.time() >= this.cfg.tmax; };
+  SimView.prototype.finished = function () { return this.sim.isBB ? this.sim.finished() : this.sim.exp ? this.sim.a >= 1 : this.time() >= this.cfg.tmax; };
   SimView.prototype.draw = function () { this.sim.render(this.img, this.showP, this.showN, this.sim.exp && !this.cfg.comobile ? Math.min(1, this.sim.a) : 1); this.ctx.putImageData(this.img, 0, 0); };
   SimView.prototype.kick = function () {
     var self = this; if (this.raf || !this.playing || !this.visible || this.done || document.hidden) return;
@@ -165,32 +167,36 @@
     });
   };
 
-  // ouverture : boucle silencieuse ; vue comobile (elle suit l'expansion, la fenêtre reste pleine)
-  var hero = new SimView($('heroSim'), { mu: 8, mode: 'janus', tmax: 4.4, loop: true, expansion: true, comobile: true });
+  // ouverture : le même Big Bang libre que l'essai 1 (μ = 8), en boucle
+  var hero = new SimView($('heroSim'), { mu: 8, mode: 'janus', tmax: 4.4, loop: true, bigbang: true });
   if (reduced) { // pas d'animation : on avance jusqu'à la toile, puis image fixe
     (function adv(n) { for (var i = 0; i < 28; i++) hero.sim.step(); hero.draw(); if (n > 1) setTimeout(function () { adv(n - 1); }, 0); })(11);
   }
 
   // essai 1
+  function regime(q, v) { return v < 0 ? 'se recontracte' : q == null ? '' : q < -0.03 ? 'accélère' : q > 0.03 ? 'ralentit' : 'vitesse constante'; }
   function readout(v) {
-    var m = v.sim.measure();
-    var ex = v.sim.exp; $('tRow').hidden = ex; $('aRow').hidden = $('qRow').hidden = !ex;
+    var m = v.sim.measure(), bb = !!m.bb, ex = v.sim.exp;
+    ['bbP', 'bbN'].forEach(function (id) { $(id).hidden = !bb; }); if (bb && !v.sim.nn) $('bbN').hidden = true;
+    $('tRow').hidden = bb || ex; $('aRow').hidden = $('qRow').hidden = $('gaugeRow').hidden = !ex;
+    $('mixRow').hidden = bb || !v.sim.nn; $('voidRow').hidden = bb;
+    $('mP').textContent = m.impulsion < 1e-6 ? '0' : m.impulsion.toExponential(0).replace('.', ',');
+    if (bb) { $('mSP').textContent = fr(m.sizeP, 1); $('mQP').textContent = regime(m.qP, m.vP); $('mSN').textContent = fr(m.sizeN, 1); $('mQN').textContent = regime(m.qN, m.vN); return; }
     $('mA').textContent = fr(Math.min(1, m.a) * 100, 0);
-    $('gaugeRow').hidden = $('zoomLabel').hidden = !ex; $('gauge').style.width = Math.min(1, m.a) * 100 + '%'; $('gaugeTxt').textContent = fr(Math.min(1, m.a) * 100, 0) + ' %';
+    $('gauge').style.width = Math.min(1, m.a) * 100 + '%'; $('gaugeTxt').textContent = fr(Math.min(1, m.a) * 100, 0) + ' %';
     $('mQ').textContent = (m.q < -0.005 ? 'accélère' : m.q > 0.005 ? 'ralentit' : 'vitesse constante') + ' (q = ' + fr(m.q, 2) + ')';
     $('mT').textContent = fr(m.t, 1); $('mMix').textContent = fr(m.melange * 100, 0); $('mVoid').textContent = fr(m.vides * 100, 0);
-    $('mP').textContent = m.impulsion < 1e-6 ? '0' : m.impulsion.toExponential(0).replace('.', ',');
   }
-  var lab = new SimView($('labSim'), { mu: 8, mode: 'janus', tmax: 6, expansion: true, comobile: true,
-    ontick: function (v) { if (v.frame % 6 === 0) readout(v); else if (v.sim.exp) $('gauge').style.width = Math.min(1, v.sim.a) * 100 + '%'; },
+  var lab = new SimView($('labSim'), { mu: 8, mode: 'janus', tmax: 6, bigbang: true, comobile: true,
+    ontick: function (v) { if (v.frame % 6 === 0) readout(v); else if (v.sim.exp && !v.sim.isBB) $('gauge').style.width = Math.min(1, v.sim.a) * 100 + '%'; },
     ondone: function (v) { readout(v); $('simOver').hidden = false; $('simPlay').disabled = true; },
     onreset: function (v) { if ($('simOver')) { $('simOver').hidden = true; $('simPlay').disabled = false; readout(v); } } });
   function playLabel() { $('simPlay').textContent = lab.playing ? 'Pause' : (lab.sim.steps ? 'Reprendre' : 'Lancer'); }
   function restart() {
     lab.cfg.mode = document.querySelector('input[name=mode]:checked').value; lab.cfg.mu = +$('mu').value;
-    lab.cfg.expansion = document.querySelector('input[name=cadre]:checked').value === 'expansion';
+    var cadre = document.querySelector('input[name=cadre]:checked').value; lab.cfg.expansion = cadre === 'expansion'; lab.cfg.bigbang = cadre === 'bigbang';
     var newton = lab.cfg.mode === 'newton';
-    $('muField').hidden = $('showNLabel').hidden = $('mixRow').hidden = newton;
+    $('muField').hidden = $('showNLabel').hidden = newton;
     lab.reset(); if (!reduced) lab.playing = true; playLabel(); lab.kick();
   }
   document.querySelectorAll('input[name=mode], input[name=cadre]').forEach(function (r) { r.addEventListener('change', restart); });
@@ -198,7 +204,6 @@
   $('simPlay').addEventListener('click', function () { lab.playing = !lab.playing; playLabel(); lab.kick(); });
   $('showP').addEventListener('change', function (e) { lab.showP = e.target.checked; lab.draw(); });
   $('showN').addEventListener('change', function (e) { lab.showN = e.target.checked; lab.draw(); });
-  $('zoomView').addEventListener('change', function (e) { lab.cfg.comobile = !e.target.checked; lab.draw(); });
   playLabel(); readout(lab);
 
   // ───────── Navigation : section en cours ─────────

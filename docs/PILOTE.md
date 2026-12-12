@@ -4,7 +4,7 @@ Mis à jour : 2026-12-12 (V7, par l'architecte).
 
 ## État
 - V7 terminée : 4 essais (structures avec expansion, supernovae, DESI, galaxies SPARC), bilan, pesée de la masse négative, pistes.
-- 31 tests de physique verts (`node tests/physique.test.js`). Vérifié dans Chrome, bureau et mobile, sans erreur console.
+- 37 tests de physique verts (`node tests/physique.test.js`). Vérifié dans Chrome, bureau et mobile, sans erreur console.
 - RK a demandé le 2026-12-12 : pousser, remplacer l'ancien site, supprimer les anciennes versions.
 
 ## Prochaine action
@@ -18,6 +18,9 @@ Mis à jour : 2026-12-12 (V7, par l'architecte).
 
 - 2026-12-12 : dépôt renommé `janus-model` (minuscules). Adresse du site : https://riisalthkraa.github.io/janus-model/ . Fiche du Labo de RK Développement mise à jour.
 - 2026-12-12 : V7 poussée sur `main`, ancienne version supprimée du PC.
+
+- 2026-12-12 (soir) : RK a signalé que « voir l'univers grandir » n'était qu'un carré qui grossit. Remplacé par un vrai Big Bang libre (`js/bigbang.js`) : amas isolé, expansion non prescrite. C'est le cadre par défaut de l'essai 1 et la simulation d'ouverture. Résultat réel affiché : avec μ > 1, la matière positive part en coquille accélérée et la masse négative reste groupée ; la toile mêlée n'apparaît qu'à μ = 1 ou en boîte périodique à expansion commune. Textes de l'essai 1 réécrits en conséquence.
+- ATTENTION : la copie du PC n'a pas reçu les corrections du soir (jauge, Big Bang libre) ; le dépôt GitHub fait foi. Recopier depuis GitHub avant de retravailler sur le PC.
 
 ## Garde-fous
 - `js/sparc.js` contient des résultats calculés hors site (voir `outils/essais_dans_le_navigateur.md`) : ne pas modifier à la main.

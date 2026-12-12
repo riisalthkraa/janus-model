@@ -9,6 +9,6 @@ Site statique qui met le modèle cosmologique Janus (J.-P. Petit) à l'épreuve 
 - **Bilan** : ce qui passe, ce qui échoue, ce qui n'est pas testé.
 
 Ouvrir `index.html` (double-clic) ou servir le dossier : `python -m http.server`.
-Tests : `node tests/physique.test.js` (31 tests).
+Tests : `node tests/physique.test.js` (37 tests).
 
 Documentation : `docs/PILOTE.md` (état et prochaine étape), `docs/DOC-TECHNIQUE.md` (reprise), `docs/AUDIT-ET-REFONTE-V6.md` (pourquoi cette refonte), `docs/HYPOTHESES.md` (pistes et résultats).

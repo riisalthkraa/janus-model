@@ -199,5 +199,6 @@
     }
   };
 
+  NBody.makeFFT = makeFFT; // partagé avec bigbang.js
   if (typeof module !== 'undefined') module.exports = { NBody: NBody, makeFFT: makeFFT }; else root.NBody = NBody;
 })(this);
