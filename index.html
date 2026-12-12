@@ -21,6 +21,7 @@
     <a href="#structures">Structures</a>
     <a href="#supernovae">Supernovae</a>
     <a href="#bao">DESI</a>
+    <a href="#galaxies">Galaxies</a>
     <a href="#bilan">Bilan</a>
     <a href="#pistes">Pistes</a>
     <a href="#methode">Méthode</a>
@@ -249,6 +250,47 @@
   </div>
 </section>
 
+<!-- ───────────── Essai 4 ───────────── -->
+<section id="galaxies" class="block">
+  <div class="prose">
+    <p class="step">Essai 4</p>
+    <h2>Faire tourner 171 galaxies réelles</h2>
+    <p>Les étoiles au bord des galaxies tournent trop vite pour la matière visible. Le modèle standard ajoute un halo de matière noire. Janus propose autre chose&nbsp;: la galaxie occupe un creux dans la masse négative, qui la confine. Le calcul est simple, un creux dans un milieu de densité ρ₋ agit comme une masse supplémentaire qui grandit avec la distance, et il se confronte au catalogue SPARC&nbsp;: 171 galaxies, 3&nbsp;375 mesures de vitesse.</p>
+  </div>
+  <div class="bench">
+    <figure class="card chart-main">
+      <canvas id="chartRot" role="img" aria-label="Courbe de rotation de la galaxie NGC 3198 : mesures, matière visible seule, creux de masse négative, relation observée"></canvas>
+      <figcaption>
+        <span class="lg"><i class="sw data"></i>NGC 3198, mesures</span>
+        <span class="lg"><i class="sw eds"></i>matière visible seule</span>
+        <span class="lg"><i class="sw janus"></i>creux de masse négative</span>
+        <span class="lg"><i class="sw lcdm"></i>relation observée dans toutes les galaxies</span>
+        <span class="fig-note">Le creux de masse négative ajoute une vitesse qui monte en ligne droite avec la distance&nbsp;: trop peu au milieu, trop au bord. Les mesures, elles, restent plates.</span>
+      </figcaption>
+    </figure>
+    <div class="panel">
+      <table class="chi">
+        <caption>Écart total aux 3&nbsp;375 mesures (χ², plus bas = mieux)</caption>
+        <tr><th scope="row">Matière visible seule</th><td id="rotB"></td></tr>
+        <tr><th scope="row">Creux, densité unique</th><td id="rotU"></td></tr>
+        <tr><th scope="row">Creux, densité par galaxie</th><td id="rotK"></td></tr>
+        <tr><th scope="row">Relation observée</th><td id="rotR"></td></tr>
+      </table>
+      <table class="chi">
+        <caption>Densité de masse négative réclamée selon la taille de la galaxie, en multiples de la densité critique</caption>
+        <tbody id="rotBins"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="finding">
+    <h3>Ce que l'essai montre</h3>
+    <p><b>Le creux aide, mais il n'a pas la bonne forme.</b> Il fait mieux que la matière visible seule. Mais même avec une densité ajustée galaxie par galaxie, il reste deux fois plus loin des mesures que la relation empirique connue, qui n'a aucun paramètre libre.</p>
+    <p><b>La densité n'est pas universelle.</b> Les petites galaxies en réclament sept fois plus que les grandes. Or un milieu qui baigne tout l'univers devrait avoir partout la même densité.</p>
+    <p><b>Et elle est démesurée.</b> La valeur médiane est <span id="rotRho"></span> fois la densité critique de l'univers, soit environ <span id="rotRatio"></span> fois ce que la loi d'expansion publiée attribue à la masse négative en moyenne. Il faudrait que la masse négative soit concentrée autour des galaxies, alors même qu'elles la repoussent.</p>
+    <p class="limits">Limites&nbsp;: rapports masse/lumière fixés aux valeurs usuelles, creux sphérique dans un milieu uniforme. Un profil de masse négative plus élaboré pourrait mieux faire, mais il faudrait le déduire du modèle, pas l'ajuster.</p>
+  </div>
+</section>
+
 <!-- ───────────── Bilan ───────────── -->
 <section id="bilan" class="block">
   <div class="prose">
@@ -262,6 +304,10 @@
       <tr><th scope="row">Âge de l'univers<small>formule exacte</small></th><td><span class="tag ok">Compatible</span></td><td>Environ 15 milliards d'années pour H₀&nbsp;=&nbsp;70, plus que les plus vieilles étoiles. ΛCDM passe aussi.</td></tr>
       <tr><th scope="row">Supernovae Pantheon+<small>1&nbsp;580 objets</small></th><td><span class="tag mid">Passable</span></td><td>Ajustement acceptable, mais <span data-v="dsn" data-d="0">46</span> points de χ² derrière ΛCDM à nombre de paramètres égal, et pas meilleur qu'un univers vide.</td></tr>
       <tr><th scope="row">Oscillations acoustiques DESI DR2<small>13 mesures</small></th><td><span class="tag bad">Échec</span></td><td>La loi d'expansion à un paramètre est incompatible avec les mesures, quel que soit <i>q</i>₀.</td></tr>
+      <tr><th scope="row">Courbes de rotation SPARC<small>171 galaxies</small></th><td><span class="tag bad">Échec</span></td><td>Le creux de masse négative n'a pas la bonne forme, la densité réclamée varie d'un facteur 7 avec la taille et dépasse de cinq ordres de grandeur la moyenne cosmique.</td></tr>
+      <tr><th scope="row">Le Vide local repousse-t-il trop fort&nbsp;?<small>mesures de Tully et al.</small></th><td><span class="tag mid">À la limite</span></td><td>Notre groupe de galaxies s'éloigne du Vide local à 260&nbsp;km/s. Un vide totalement vide suffit à l'expliquer s'il mesure au moins 45&nbsp;Mpc, ce qui est à peu près sa taille estimée. Pas besoin de masse négative, mais aucune marge.</td></tr>
+      <tr><th scope="row">Lentilles des grands vides<small>relevé DES, 2022 et 2024</small></th><td><span class="tag mid">Contraint</span></td><td>Les vides dévient la lumière entre 0,8 et 1 fois ce que prévoit ΛCDM. Sans matière noire, Janus doit loger dans les vides une masse négative équivalente au déficit de matière noire, ni plus ni moins.</td></tr>
+      <tr><th scope="row">Supernovae vues à travers les vides<small>565 supernovae, 1&nbsp;228 vides BOSS</small></th><td><span class="tag mid">Rien détecté</span></td><td>Les supernovae qui traversent des vides ne sont pas plus faibles que les autres&nbsp;: −0,0007&nbsp;±&nbsp;0,0016 magnitude par 100&nbsp;Mpc/h de vide. Le test n'est pas assez fin pour trancher.</td></tr>
     </tbody>
   </table>
 
@@ -270,7 +316,7 @@
       <h3>Ce que cette page ne teste pas</h3>
       <ul>
         <li><b>Le fond diffus cosmologique.</b> C'est l'épreuve la plus exigeante de la cosmologie&nbsp;: ΛCDM reproduit ses pics acoustiques au pour-cent. À notre connaissance, aucun calcul équivalent n'a été publié pour Janus.</li>
-        <li><b>Les courbes de rotation des galaxies et les lentilles gravitationnelles.</b> Petit avance que la masse négative environnante confine les galaxies. Cela demande des calculs en trois dimensions, galaxie par galaxie, que nous n'avons pas refaits.</li>
+        <li><b>Les lentilles autour des galaxies et des amas.</b> Elles demandent un profil de masse négative déduit du modèle, qui n'existe pas sous forme publiée.</li>
         <li><b>La cohérence mathématique.</b> Le physicien Thibault Damour a publié en 2019 une note concluant que les équations de champ de l'époque se contredisent. Petit a répondu en modifiant le système la même année, et conteste la critique. Ce débat se règle sur le papier, pas par une simulation.</li>
       </ul>
     </div>
@@ -298,6 +344,26 @@
   </table>
 </section>
 
+<section id="pesee" class="block">
+  <div class="prose">
+    <h2>Combien de masse négative faut-il&nbsp;?</h2>
+    <p>Un modèle cohérent doit donner la même réponse quelle que soit la mesure. Voici ce que chaque épreuve réclame, en fraction de la densité critique de l'univers.</p>
+  </div>
+  <table class="verdict">
+    <thead><tr><th>Mesure</th><th>Masse négative réclamée</th><th>D'où vient le chiffre</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Loi d'expansion publiée</th><td>0,22</td><td><i>q</i>₀&nbsp;=&nbsp;−0,087 fixe la densité nette à −0,17&nbsp;; on ajoute les 0,05 de matière ordinaire.</td></tr>
+      <tr><th scope="row">Supernovae Pantheon+</th><td>0,09</td><td>Même calcul avec le meilleur ajustement, <i>q</i>₀&nbsp;=&nbsp;−0,021.</td></tr>
+      <tr><th scope="row">Mesures DESI</th><td>0,05 ou moins</td><td>Les données poussent <i>q</i>₀ vers zéro&nbsp;: autant de masse négative que de matière ordinaire, pas plus.</td></tr>
+      <tr><th scope="row">Lentilles des vides</th><td>environ 0,25</td><td>Ordre de grandeur&nbsp;: il faut remplacer le déficit de matière noire que ΛCDM place dans les vides.</td></tr>
+      <tr><th scope="row">Courbes de rotation</th><td>36&nbsp;000 autour des galaxies</td><td>Valeur médiane sur 171 galaxies, de 7&nbsp;000 à 100&nbsp;000 selon la galaxie.</td></tr>
+    </tbody>
+  </table>
+  <div class="finding">
+    <p><b>Les cinq réponses ne s'accordent pas.</b> L'expansion publiée et les lentilles des vides tombent près l'une de l'autre, autour de 0,22 à 0,25, ce qui est aussi la quantité de matière noire du modèle standard&nbsp;: c'est le point le plus intéressant pour Janus. Mais les mesures d'expansion récentes en veulent deux à cinq fois moins, et les galaxies cent mille fois plus.</p>
+  </div>
+</section>
+
 <!-- ───────────── Méthode ───────────── -->
 <section id="methode" class="block">
   <div class="prose">
@@ -312,6 +378,8 @@
         <li><b>Oscillations acoustiques.</b> DESI DR2, 13 mesures et leur covariance (DESI Collaboration, 2025, <a href="https://arxiv.org/abs/2503.14738">arXiv:2503.14738</a>).</li>
         <li><b>Loi d'expansion de Janus.</b> D'Agostini et Petit, <i>Astrophysics and Space Science</i> 363, 139 (2018), <a href="https://doi.org/10.1007/s10509-018-3365-3">doi:10.1007/s10509-018-3365-3</a>.</li>
         <li><b>Simulations d'origine.</b> Petit, <i>Astrophysics and Space Science</i> 226, 273 (1995).</li>
+        <li><b>Courbes de rotation.</b> Catalogue SPARC (Lelli, McGaugh et Schombert, 2016), <a href="https://astroweb.cwru.edu/SPARC/">astroweb.cwru.edu/SPARC</a>.</li>
+        <li><b>Vides.</b> Catalogue BOSS DR12 (Mao et al., 2017)&nbsp;; Vide local&nbsp;: Tully et al. (2008), <a href="https://arxiv.org/abs/0708.2449">arXiv:0708.2449</a>&nbsp;; lentilles&nbsp;: Kovács et al. (2022), <a href="https://arxiv.org/abs/2203.11306">arXiv:2203.11306</a>, et Demirbozan et al. (2024), <a href="https://arxiv.org/abs/2404.18278">arXiv:2404.18278</a>.</li>
         <li><b>Galaxie la plus lointaine.</b> MoM-z14, z = 14,44 (Naidu et al., 2025, <a href="https://arxiv.org/abs/2505.11263">arXiv:2505.11263</a>).</li>
         <li><b>Critique et réponse.</b> <a href="https://www.ihes.fr/~damour/publications/JanusJanvier2019-1.pdf">Note de T. Damour, janvier 2019</a>&nbsp;; <a href="https://www.jp-petit.org/papers/cosmo/2019-Progress-in-Physics-detail-calcul.pdf">réponse de J.-P. Petit, 2019</a>.</li>
       </ul>
@@ -334,6 +402,7 @@
 </footer>
 
 <script src="js/data.js"></script>
+<script src="js/sparc.js"></script>
 <script src="js/cosmo.js"></script>
 <script src="js/nbody.js"></script>
 <script src="js/charts.js"></script>

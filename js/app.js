@@ -96,6 +96,24 @@
     $('baoJ').textContent = fr(j.chi2, 1); $('baoL').textContent = fr(l.chi2, 1);
   }
 
+  // ───────── Graphique : courbe de rotation (SPARC) ─────────
+  var X = JANUS_EXT, SP = X.sparc, G3 = SP.ngc3198, CONV = 1e6 / 3.0857e19, A0 = 1.2e-10;
+  var chRot = new Chart($('chartRot'), { xmin: 0, xmax: 46, ymin: 0, ymax: 215, xticks: [0, 10, 20, 30, 40], yticks: [0, 50, 100, 150, 200],
+    xlabel: 'distance au centre (kiloparsecs)', ylabel: 'vitesse de rotation (km/s)', ratio: 0.6, ratioNarrow: 0.9 });
+  function vb2(p) { return p[3] * Math.abs(p[3]) + 0.5 * p[4] * Math.abs(p[4]) + 0.7 * p[5] * Math.abs(p[5]); }
+  function drawRot() {
+    chRot.begin();
+    chRot.line(G3.pts.map(function (p) { return [p[0], Math.sqrt(Math.max(vb2(p), 0))]; }), EDS, 2);
+    chRot.line(G3.pts.map(function (p) { var gb = Math.max(vb2(p), 1e-6) / p[0] * CONV, g = gb / (1 - Math.exp(-Math.sqrt(gb / A0))); return [p[0], Math.sqrt(g * p[0] / CONV)]; }), LCDM, 2.5);
+    chRot.line(G3.pts.map(function (p) { return [p[0], Math.sqrt(Math.max(vb2(p) + G3.K * p[0] * p[0], 0))]; }), JANUS, 2.5);
+    G3.pts.forEach(function (p) { chRot.errbar(p[0], p[1], p[2], DATA); });
+    chRot.end();
+  }
+  $('rotB').textContent = fr(SP.chi2.bary, 0); $('rotU').textContent = fr(SP.chi2.cavite_univ, 0); $('rotK').textContent = fr(SP.chi2.cavite_indiv, 0); $('rotR').textContent = fr(SP.chi2.rar, 0);
+  $('rotBins').innerHTML = SP.binsR.map(function (b) { return '<tr><th scope="row">' + b[0] + ' à ' + b[1] + ' kpc</th><td>' + fr(b[4] * X.RHO_PAR_K / X.RHO_CRIT / 1000, 0) + ' 000 ×</td></tr>'; }).join('');
+  var rhoMed = SP.K_med * X.RHO_PAR_K / X.RHO_CRIT;
+  $('rotRho').textContent = fr(Math.round(rhoMed / 1000) * 1000, 0); $('rotRatio').textContent = fr(Math.round(rhoMed / 0.22 / 10000) * 10000, 0);
+
   // ───────── Curseurs et boutons ─────────
   function sync() {
     ['q0', 'q0b'].forEach(function (id) { $(id).value = state.q0; }); ['om', 'omb'].forEach(function (id) { $(id).value = state.om; });
@@ -107,7 +125,7 @@
   document.querySelectorAll('[data-set]').forEach(function (b) {
     b.addEventListener('click', function () { var k = b.getAttribute('data-set'), v = Math.round(best[k] * 1000) / 1000; if (k[0] === 'q') state.q0 = v; else state.om = v; sync(); });
   });
-  function drawAll() { drawScale(); sync(); }
+  function drawAll() { drawScale(); drawRot(); sync(); }
   drawAll();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(drawAll, 120); });

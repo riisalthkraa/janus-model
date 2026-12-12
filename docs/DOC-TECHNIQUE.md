@@ -10,12 +10,15 @@ index.html            page unique (contenu en français)
 css/site.css          styles ; couleurs et polices en variables en tête de fichier
 fonts/                Bricolage Grotesque + IBM Plex Sans (licence OFL, fichiers de licence joints)
 js/data.js            données réelles + résultats de référence (GÉNÉRÉ, ne pas éditer)
+js/sparc.js           résultats des essais sur catalogues externes (SPARC, vides BOSS) (GÉNÉRÉ)
 js/cosmo.js           lois d'expansion Janus et ΛCDM, χ² supernovae et BAO, minimisation
 js/nbody.js           simulation particule-grille à deux populations + FFT + mesures + rendu
 js/charts.js          traceur de graphiques sur canvas
 js/app.js             interface : curseurs, graphiques, boucles de simulation
 tests/physique.test.js  31 tests (node, sans dépendance)
 outils/analyse_complete.py  analyse de référence sur les 1 580 SNe (covariance complète) + BAO
+outils/essais_dans_le_navigateur.md  méthode des essais SPARC et vides (calculés dans Chrome)
+outils/hypothese_deux_fluides.py, outils/boule_3d_h4.c  pistes explorées
 outils/export.py      regroupe les SNe en 34 intervalles, projette la covariance, écrit js/data.js
 docs/                 cette documentation
 ```

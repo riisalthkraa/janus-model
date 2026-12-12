@@ -55,11 +55,27 @@ Galaxie dans une cavité de m− : accélération supplémentaire g = (4πG/3)|�
 ### H6. Le fond diffus
 Calculer la taille angulaire de l'horizon sonore dans la géométrie de Janus (univers ouvert). Sans ce calcul, le modèle reste hors course face au test le plus précis.
 
-## Suite (RK a demandé « tout » le 2026-12-12)
-Fait : R1, R2, R3 (H4), R4 (simulation avec expansion).
-Reste, bloqué par l'accès aux données (l'espace de travail de l'architecte n'atteint que GitHub) :
-- H5 : catalogue SPARC (astroweb.cwru.edu/SPARC, fichier Rotmod_LTG.zip) — à déposer dans `donnees/` par RK.
-- H3 : catalogue de vides (ex. vides SDSS de Mao et al. 2017 ou DESIVAST) — à déposer dans `donnees/`.
-- H1 : profils de vitesse Cosmicflows-4 — à déposer dans `donnees/`.
-- H2 : calcul théorique faisable sans données ; comparaison à faire sur valeurs publiées.
-- H6 : non calculable avec la solution publiée (elle s'arrête à z_max, voir R2) ; demande l'ère antérieure du modèle.
+## Résultats du 2026-12-12 (suite) — tous dans le site, V7
+
+### R5. H5 Courbes de rotation SPARC : échec
+171 galaxies, 3 375 mesures. χ² total : matière visible 1 372 326 ; creux à densité unique 709 905 ; creux ajusté par galaxie 300 220 ; relation observée (aucun paramètre) 132 684.
+Densité réclamée : médiane 36 000 ρ_crit (7 000 à 100 000), 7 fois plus dans les petites galaxies que dans les grandes, environ 160 000 fois la moyenne cosmique tirée de q0 publié.
+
+### R6. H1 Vide local : à la limite
+Tully (2008) : fuite à 260 km/s ; un vide totalement vide s'étend à 16 km/s/Mpc, il faut donc un diamètre d'au moins 45 Mpc, à peu près la taille estimée. Pas de dépassement du plafond. Non fait : profils de vitesse Cosmicflows-4 sur d'autres vides.
+
+### R7. H2 Lentilles des vides : contraint
+Amplitude observée / ΛCDM : 0,79 ± 0,12 (Kovács 2022), 1,03 ± 0,22 et 1,02 ± 0,17 (Demirbozan 2024). Janus, sans matière noire, doit donc loger dans les vides l'équivalent du déficit de matière noire (Ω− ≈ 0,25, ordre de grandeur).
+
+### R8. H3 Supernovae à travers les vides : rien détecté
+565 SNe Pantheon+ (z > 0,2) dans l'empreinte BOSS, 1 228 vides (Mao 2017). Pente −0,0007 ± 0,0016 mag par 100 Mpc/h. Test trop peu sensible pour trancher (effet attendu ΛCDM ≈ 0,002 mag).
+
+### R9. Pesée de la masse négative : incohérence
+Ω− réclamé : expansion publiée 0,22 ; supernovae 0,09 ; DESI ≤ 0,05 ; lentilles des vides ≈ 0,25 ; galaxies 36 000 (local). Point favorable : expansion publiée et lentilles s'accordent, près de la densité de matière noire du modèle standard.
+
+### H6 Fond diffus : non calculable avec la solution publiée (elle s'arrête à z_max, voir R2).
+
+## Ce qui resterait à faire (non décidé)
+- Cosmicflows-4 : profils de vitesse autour de plusieurs vides (H1 complet).
+- Profil de masse négative autour d'une galaxie déduit d'une simulation 3D, puis re-test SPARC.
+- Suivre les publications de l'équipe Janus sur l'ère primordiale (pour H6).
