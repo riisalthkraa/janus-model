@@ -16,6 +16,9 @@ Mis à jour : 2026-12-12 (V7, par l'architecte).
 - 2026-12-12 : une seule langue (français). Les 4 langues de l'ancienne version PC ne sont pas reprises.
 - 2026-12-12 : critère « terminé » = tests verts + JS identique à l'analyse Python de référence + pas d'erreur console + lisible sur mobile. Atteint.
 
+- 2026-12-12 : dépôt renommé `janus-model` (minuscules). Adresse du site : https://riisalthkraa.github.io/janus-model/ . Fiche du Labo de RK Développement mise à jour.
+- 2026-12-12 : V7 poussée sur `main`, ancienne version supprimée du PC.
+
 ## Garde-fous
 - `js/sparc.js` contient des résultats calculés hors site (voir `outils/essais_dans_le_navigateur.md`) : ne pas modifier à la main.
 - Ne jamais écrire un chiffre de résultat à la main dans le HTML : ils viennent de `js/data.js` (attributs `data-v`) ou du calcul en direct.
