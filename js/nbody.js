@@ -189,7 +189,7 @@
     var accN = this._accN && this._accN.length === W * W ? this._accN : (this._accN = new Uint16Array(W * W));
     accP.fill(0); accN.fill(0);
     for (i = 0; i < n; i++) { k = (((o + this.y[i] * z) * W) | 0) * W + (((o + this.x[i] * z) * W) | 0); if (i < this.np) accP[k]++; else accN[k]++; }
-    var gain = W * W / this.np * 0.55 * Math.max(z * z, 0.12); // luminosité indépendante de la résolution
+    var gain = W * W / this.np * 0.55 * z * z; // même éclat moyen à toutes les tailles : pas de carré blanc saturé au départ // luminosité indépendante de la résolution
     for (i = 0, k = 0; i < W * W; i++, k += 4) {
       var p = showP ? 1 - Math.exp(-accP[i] * gain) : 0, q = showN ? 1 - Math.exp(-accN[i] * gain) : 0;
       d[k]     = 9  + 246 * p + 60 * q;

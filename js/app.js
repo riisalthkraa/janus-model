@@ -150,7 +150,7 @@
   };
   SimView.prototype.time = function () { return this.sim.t * Math.sqrt(1 + this.sim.mu); };
   SimView.prototype.finished = function () { return this.sim.exp ? this.sim.a >= 1 : this.time() >= this.cfg.tmax; };
-  SimView.prototype.draw = function () { this.sim.render(this.img, this.showP, this.showN, this.sim.exp ? Math.min(1, this.sim.a) : 1); this.ctx.putImageData(this.img, 0, 0); };
+  SimView.prototype.draw = function () { this.sim.render(this.img, this.showP, this.showN, this.sim.exp && !this.cfg.comobile ? Math.min(1, this.sim.a) : 1); this.ctx.putImageData(this.img, 0, 0); };
   SimView.prototype.kick = function () {
     var self = this; if (this.raf || !this.playing || !this.visible || this.done || document.hidden) return;
     this.raf = requestAnimationFrame(function tick() {
@@ -160,13 +160,13 @@
       if (self.hold) { if (--self.hold === 0) self.reset(); self.raf = requestAnimationFrame(tick); return; }
       self.sim.step(); self.draw();
       if (self.cfg.ontick) self.cfg.ontick(self);
-      if (self.finished()) { if (self.cfg.loop) self.hold = 200; else { self.done = true; if (self.cfg.ondone) self.cfg.ondone(self); } }
+      if (self.finished()) { if (self.cfg.loop) self.hold = 420; else { self.done = true; if (self.cfg.ondone) self.cfg.ondone(self); } }
       self.raf = requestAnimationFrame(tick);
     });
   };
 
-  // ouverture : boucle silencieuse
-  var hero = new SimView($('heroSim'), { mu: 8, mode: 'janus', tmax: 4.4, loop: true, expansion: true });
+  // ouverture : boucle silencieuse ; vue comobile (elle suit l'expansion, la fenêtre reste pleine)
+  var hero = new SimView($('heroSim'), { mu: 8, mode: 'janus', tmax: 4.4, loop: true, expansion: true, comobile: true });
   if (reduced) { // pas d'animation : on avance jusqu'à la toile, puis image fixe
     (function adv(n) { for (var i = 0; i < 28; i++) hero.sim.step(); hero.draw(); if (n > 1) setTimeout(function () { adv(n - 1); }, 0); })(11);
   }
