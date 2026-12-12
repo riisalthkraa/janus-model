@@ -12,6 +12,9 @@ Mis à jour : 2026-12-12 (refonte v6, par l'architecte).
 2. Si validé : fusionner `refonte-v6` dans `main` et pousser (met le site en ligne).
 3. Sinon : noter les corrections demandées ici, section « Décisions ».
 
+## En attente de RK
+- Choisir quelle hypothèse de `HYPOTHESES.md` étudier en premier (H1 à H6). Deux résultats déjà calculés (R1, R2) peuvent être ajoutés au site.
+
 ## Décisions (datées)
 - 2026-12-12 : abandon de la v5.1 (forces réglées à la main, libellés orientés). Raison : aucune formule publiée derrière, voir `AUDIT-ET-REFONTE-V6.md`.
 - 2026-12-12 : aucune dépendance externe (plus de Three.js, MathJax, Google Fonts, polyfill.io). Polices auto-hébergées.
